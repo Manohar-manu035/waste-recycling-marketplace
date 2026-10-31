@@ -119,6 +119,33 @@ def dashboard():
     return render_template("dashboard.html")
 
 
+
+@app.route("/waste-guide")
+def waste_guide():
+    return render_template("waste_guide.html")
+
+
+@app.route("/eco-impact")
+def eco_impact():
+    conn = sqlite3.connect("database.db")
+    total_pickups = conn.execute("SELECT COUNT(*) FROM pickup_requests").fetchone()[0]
+    completed_pickups = conn.execute(
+        "SELECT COUNT(*) FROM pickup_requests WHERE status IN ('Picked Up', 'Completed')"
+    ).fetchone()[0]
+    total_reports = conn.execute("SELECT COUNT(*) FROM waste_reports").fetchone()[0]
+    resolved_reports = conn.execute(
+        "SELECT COUNT(*) FROM waste_reports WHERE status = 'Resolved'"
+    ).fetchone()[0]
+    conn.close()
+    return render_template(
+        "eco_impact.html",
+        total_pickups=total_pickups,
+        completed_pickups=completed_pickups,
+        total_reports=total_reports,
+        resolved_reports=resolved_reports
+    )
+
+
 @app.route("/recycling-centers")
 def recycling_centers():
     return render_template("recycling_centers.html")
