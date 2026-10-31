@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recycling Centers - EcoSmart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .centers-wrap { max-width: 900px; margin: 55px auto; padding: 25px; }
+        .centers-panel { background: #fff; padding: 32px; border-radius: 16px; box-shadow: 0 5px 22px rgba(0,0,0,.08); text-align: center; }
+        .centers-panel h1 { color: #176b45; margin-bottom: 12px; }
+        .centers-search { display: flex; gap: 10px; max-width: 650px; margin: 25px auto; }
+        .centers-search input { flex: 1; min-width: 0; padding: 14px; border: 1px solid #cbd5d1; border-radius: 8px; font-size: 16px; }
+        .centers-search button { border: 0; cursor: pointer; padding: 14px 20px; border-radius: 8px; background: #198754; color: white; font-size: 15px; }
+        .centers-info { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 28px; text-align: left; }
+        .centers-info article { background: #f2f8f4; padding: 18px; border-radius: 10px; }
+        .centers-info h3 { color: #176b45; margin: 0 0 8px; }
+        .centers-back { display: inline-block; margin-top: 25px; }
+        @media (max-width: 600px) { .centers-search { flex-direction: column; } .centers-info { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">♻️ EcoSmart</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/signin">Sign Out</a>
+        </div>
+    </nav>
+
+    <main class="centers-wrap">
+        <section class="centers-panel">
+            <h1>♻️ Find Recycling Centers</h1>
+            <p>Search for recycling centres and waste collection points near your area.</p>
+
+            <form class="centers-search" action="https://www.google.com/maps/search/" method="GET" target="_blank">
+                <input type="text" name="query" placeholder="Enter your area or PIN code" aria-label="Area or PIN code" required>
+                <button type="submit">Search Centers</button>
+            </form>
+
+            <p>Google Maps will open with recycling centres near the location you enter.</p>
+
+            <div class="centers-info">
+                <article>
+                    <h3>🧴 Plastic Waste</h3>
+                    <p>Keep plastic bottles and containers clean and dry before recycling.</p>
+                </article>
+                <article>
+                    <h3>📄 Paper and Cardboard</h3>
+                    <p>Keep paper dry and separate it from food waste.</p>
+                </article>
+                <article>
+                    <h3>🥫 Metal and Glass</h3>
+                    <p>Separate metal cans and glass items for appropriate collection.</p>
+                </article>
+                <article>
+                    <h3>🔋 E-Waste</h3>
+                    <p>Take batteries and electronic items to an authorised e-waste collection centre.</p>
+                </article>
+            </div>
+
+            <p style="margin-top:22px;">Before visiting, check the centre's accepted materials, timings and contact details.</p>
+            <a href="/signin" class="primary-btn centers-back">Back to Dashboard</a>
+        </section>
+    </main>
+</body>
+</html>
