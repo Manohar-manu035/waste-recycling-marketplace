@@ -11,6 +11,9 @@
         .report-card p { margin: 8px 0; overflow-wrap: anywhere; }
         .report-status { display: inline-block; padding: 6px 12px; border-radius: 20px; background: #e7f5e9; color: #216b35; }
         .empty-message { background: white; padding: 24px; border-radius: 12px; text-align: center; }
+        .status-form { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .status-form select { padding: 9px; border: 1px solid #ccc; border-radius: 6px; }
+        .status-form button { padding: 10px 16px; border: 0; border-radius: 6px; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -24,7 +27,7 @@
 
     <main class="reports-container">
         <h2>Submitted Waste Reports 📋</h2>
-        <p>Here you can view the waste problems reported through EcoSmart.</p>
+        <p>View reported waste problems and update their progress.</p>
 
         {% if reports %}
             {% for report in reports %}
@@ -33,7 +36,17 @@
                     <p><strong>Location:</strong> {{ report[1] }}</p>
                     <p><strong>Problem Type:</strong> {{ report[2] }}</p>
                     <p><strong>Description:</strong> {{ report[3] }}</p>
-                    <p><strong>Status:</strong> <span class="report-status">{{ report[4] }}</span></p>
+                    <p><strong>Current Status:</strong> <span class="report-status">{{ report[4] }}</span></p>
+
+                    <form class="status-form" action="/update_waste_report/{{ report[0] }}" method="POST">
+                        <label for="status-{{ report[0] }}"><strong>Update status:</strong></label>
+                        <select id="status-{{ report[0] }}" name="status">
+                            <option value="Submitted" {% if report[4] == "Submitted" %}selected{% endif %}>Submitted</option>
+                            <option value="In Progress" {% if report[4] == "In Progress" %}selected{% endif %}>In Progress</option>
+                            <option value="Resolved" {% if report[4] == "Resolved" %}selected{% endif %}>Resolved</option>
+                        </select>
+                        <button type="submit" class="primary-btn">Save Status</button>
+                    </form>
                 </section>
             {% endfor %}
         {% else %}
