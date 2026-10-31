@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Reports - EcoSmart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .reports-container { max-width: 1100px; margin: 40px auto; padding: 20px; }
+        .report-card { background: white; padding: 20px; margin: 16px 0; border-radius: 12px; box-shadow: 0 3px 12px rgba(0,0,0,0.08); }
+        .report-card p { margin: 8px 0; overflow-wrap: anywhere; }
+        .report-status { display: inline-block; padding: 6px 12px; border-radius: 20px; background: #e7f5e9; color: #216b35; }
+        .empty-message { background: white; padding: 24px; border-radius: 12px; text-align: center; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">♻️ EcoSmart</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+        </div>
+    </nav>
+
+    <main class="reports-container">
+        <h2>Submitted Waste Reports 📋</h2>
+        <p>Here you can view the waste problems reported through EcoSmart.</p>
+
+        {% if reports %}
+            {% for report in reports %}
+                <section class="report-card">
+                    <h3>Report #{{ report[0] }}</h3>
+                    <p><strong>Location:</strong> {{ report[1] }}</p>
+                    <p><strong>Problem Type:</strong> {{ report[2] }}</p>
+                    <p><strong>Description:</strong> {{ report[3] }}</p>
+                    <p><strong>Status:</strong> <span class="report-status">{{ report[4] }}</span></p>
+                </section>
+            {% endfor %}
+        {% else %}
+            <div class="empty-message">
+                <h3>No reports submitted yet.</h3>
+                <p>New waste problem reports will appear here.</p>
+            </div>
+        {% endif %}
+
+        <a href="/dashboard" class="primary-btn">Back to Dashboard</a>
+    </main>
+</body>
+</html>
