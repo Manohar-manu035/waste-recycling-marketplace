@@ -139,6 +139,19 @@ def report_problem():
     return render_template("report_problem.html", submitted=False)
 
 
+@app.route("/waste-reports")
+def waste_reports():
+    conn = sqlite3.connect("database.db")
+    reports = conn.execute("""
+        SELECT id, location, problem_type, description, status
+        FROM waste_reports
+        ORDER BY id DESC
+    """).fetchall()
+    conn.close()
+
+    return render_template("waste_reports.html", reports=reports)
+
+
 @app.route("/classify", methods=["GET", "POST"])
 def classify():
     if request.method == "POST":
