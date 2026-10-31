@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recyclable Waste Marketplace - EcoSmart</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.market-wrap{max-width:1100px;margin:35px auto;padding:20px}
+.panel,.listing{background:white;padding:22px;border-radius:13px;box-shadow:0 3px 12px rgba(0,0,0,.07)}
+.market-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.market-form label{display:block;font-weight:600;margin-bottom:6px}
+.market-form input,.market-form select,.market-form textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5d1;border-radius:7px}
+.wide{grid-column:1/-1}
+.listings{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:20px}
+.listing h3{margin-top:0;color:#176b45}
+.price{font-size:23px;font-weight:bold;color:#176b45}
+.notice{background:#fff7df;padding:12px;border-radius:8px;margin:15px 0}
+.success{background:#e8f7ec;padding:12px;border-radius:8px;margin:15px 0}
+</style>
+</head>
+<body>
+<nav class="navbar"><div class="logo">♻️ EcoSmart Marketplace</div><div class="nav-links"><a href="/dashboard">Dashboard</a></div></nav>
+<main class="market-wrap">
+<section class="panel">
+<h2>🛍️ Recyclable Waste Marketplace</h2>
+<p>Give recyclable materials a second life. List what you have and let interested recyclers contact you.</p>
+<div class="notice"><strong>Privacy:</strong> Listings and contact email are visible to visitors. Use a project test email, not your personal email. Enter only an area or locality, never your home address.</div>
+{% if listed %}<div class="success">Your listing has been published!</div>{% endif %}
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+</section>
+<section class="panel" style="margin-top:22px">
+<h3>＋ List recyclable material</h3>
+<form method="POST" class="market-form">
+<div><label for="seller_name">Seller / organisation name *</label><input id="seller_name" name="seller_name" maxlength="80" required></div>
+<div><label for="item_name">Material name *</label><input id="item_name" name="item_name" placeholder="e.g. Clean plastic bottles" maxlength="100" required></div>
+<div><label for="category">Category *</label><select id="category" name="category" required><option value="">Choose category</option><option>Plastic</option><option>Paper and cardboard</option><option>Metal</option><option>Glass</option><option>E-waste</option><option>Textiles</option><option>Other</option></select></div>
+<div><label for="quantity">Quantity *</label><input id="quantity" name="quantity" placeholder="e.g. 5 kg or 2 boxes" maxlength="40" required></div>
+<div><label for="expected_price">Expected price (₹) *</label><input id="expected_price" name="expected_price" type="number" min="0" step="0.01" placeholder="Enter 0 if free" required></div>
+<div><label for="location">Area / locality *</label><input id="location" name="location" maxlength="120" placeholder="Area only" required></div>
+<div><label for="contact_email">Project contact email *</label><input id="contact_email" name="contact_email" type="email" maxlength="120" placeholder="Use a demo contact email" required></div>
+<div class="wide"><label for="description">Additional details</label><textarea id="description" name="description" rows="3" maxlength="500" placeholder="Condition, sorting or collection details"></textarea></div>
+<div class="wide"><button type="submit" class="primary-btn" style="border:0;cursor:pointer">Publish Listing</button></div>
+</form>
+</section>
+<section style="margin-top:30px">
+<h3>Available recyclable materials</h3>
+{% if listings %}
+<div class="listings">
+{% for listing in listings %}
+<article class="listing">
+<h3>{{ listing[1] }}</h3>
+<p><strong>Category:</strong> {{ listing[2] }}</p>
+<p><strong>Quantity:</strong> {{ listing[3] }}</p>
+<p class="price">₹{{ "%.2f"|format(listing[4]) }}</p>
+<p><strong>Listed by:</strong> {{ listing[0] }}</p>
+<p><strong>Area:</strong> {{ listing[5] }}</p>
+{% if listing[7] %}<p>{{ listing[7] }}</p>{% endif %}
+<p><strong>Contact:</strong> <a href="mailto:{{ listing[6] }}">{{ listing[6] }}</a></p>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<p>No materials listed yet. Be the first to add one!</p>
+{% endif %}
+</section>
+</main>
+</body>
+</html>
