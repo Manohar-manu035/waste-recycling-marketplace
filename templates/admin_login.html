@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - EcoSmart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .admin-login { max-width: 430px; margin: 65px auto; padding: 28px; background: white; border-radius: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.1); }
+        .admin-login input { width: 100%; box-sizing: border-box; padding: 12px; margin: 8px 0 18px; border: 1px solid #ccc; border-radius: 7px; }
+        .admin-login button { width: 100%; padding: 12px; border: 0; border-radius: 7px; cursor: pointer; }
+        .error { color: #b00020; }
+    </style>
+</head>
+<body>
+    <nav class="navbar"><div class="logo">♻️ EcoSmart Admin</div><div class="nav-links"><a href="/">Home</a></div></nav>
+    <main class="admin-login">
+        <h2>Administrator Login</h2>
+        <p>Sign in to manage EcoSmart activities.</p>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <form method="POST">
+            <label for="email">Admin email</label>
+            <input id="email" type="email" name="email" required>
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" required>
+            <button type="submit" class="primary-btn">Login</button>
+        </form>
+    </main>
+</body>
+</html>
