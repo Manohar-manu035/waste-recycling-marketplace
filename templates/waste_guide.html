@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Waste Guide - EcoSmart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .guide-wrap { max-width: 1000px; margin: 35px auto; padding: 20px; }
+        .guide-search { width: 100%; max-width: 560px; padding: 13px; border: 1px solid #cbd5d1; border-radius: 8px; font-size: 16px; }
+        .guide-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 16px; margin-top: 24px; }
+        .guide-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 3px 12px rgba(0,0,0,.08); }
+        .guide-card h3 { margin-top: 0; }
+        .guide-tag { display: inline-block; background: #e5f5e9; color: #176b36; padding: 5px 9px; border-radius: 20px; font-size: 13px; }
+        .guide-tip { color: #3d5c4a; }
+        #no-results { display: none; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">♻️ EcoSmart</div>
+        <div class="nav-links"><a href="/dashboard">Dashboard</a></div>
+    </nav>
+    <main class="guide-wrap">
+        <h2>🧭 Smart Waste Sorting Guide</h2>
+        <p>Not sure where an item belongs? Search below to find its waste category and a responsible way to handle it.</p>
+        <input class="guide-search" id="itemSearch" type="text" placeholder="Search: bottle, battery, paper..." oninput="filterItems()">
+        <div class="guide-grid" id="guideGrid">
+            <article class="guide-card" data-search="plastic bottle container wrapper">
+                <span class="guide-tag">Dry recyclable</span><h3>🥤 Plastic bottles</h3>
+                <p>Empty and rinse the bottle. Keep it separate from food waste and check local recycling rules.</p>
+                <p class="guide-tip"><strong>Reuse idea:</strong> Use a clean bottle for a craft project.</p>
+            </article>
+            <article class="guide-card" data-search="paper newspaper cardboard carton">
+                <span class="guide-tag">Dry recyclable</span><h3>📄 Paper and cardboard</h3>
+                <p>Keep paper clean and dry. Flatten cardboard boxes before placing them for collection.</p>
+                <p class="guide-tip"><strong>Reuse idea:</strong> Use one-sided sheets for rough notes.</p>
+            </article>
+            <article class="guide-card" data-search="food vegetable fruit peels leftovers">
+                <span class="guide-tag">Wet / organic</span><h3>🍌 Food scraps</h3>
+                <p>Separate fruit and vegetable peels from dry waste. Suitable scraps can be composted.</p>
+                <p class="guide-tip"><strong>Reuse idea:</strong> Turn suitable kitchen scraps into compost.</p>
+            </article>
+            <article class="guide-card" data-search="glass jar bottle">
+                <span class="guide-tag">Recyclable with care</span><h3>🫙 Glass jars</h3>
+                <p>Keep glass separate and handle carefully. Follow your local collection centre's instructions.</p>
+                <p class="guide-tip"><strong>Reuse idea:</strong> Reuse a clean jar for storage.</p>
+            </article>
+            <article class="guide-card" data-search="battery cell electronic e waste charger">
+                <span class="guide-tag">Special collection</span><h3>🔋 Batteries and e-waste</h3>
+                <p>Do not mix batteries or electronic items with regular household waste. Use an authorised collection point.</p>
+                <p class="guide-tip"><strong>Remember:</strong> Keep damaged batteries aside and ask an adult for help.</p>
+            </article>
+            <article class="guide-card" data-search="metal can tin aluminium">
+                <span class="guide-tag">Dry recyclable</span><h3>🥫 Metal cans</h3>
+                <p>Empty cans and keep them separate. Check whether your local recycler accepts that metal.</p>
+                <p class="guide-tip"><strong>Reuse idea:</strong> A clean can can become a stationery holder.</p>
+            </article>
+            <article class="guide-card" data-search="clothes fabric textile shoes">
+                <span class="guide-tag">Reuse or donate</span><h3>👕 Old clothes</h3>
+                <p>If clean and wearable, consider donating or passing them on. Textile recycling options vary by area.</p>
+                <p class="guide-tip"><strong>Reuse idea:</strong> Use worn cotton fabric as cleaning cloths.</p>
+            </article>
+            <article class="guide-card" data-search="medicine chemical paint household hazardous">
+                <span class="guide-tag">Special handling</span><h3>🧴 Medicines and chemicals</h3>
+                <p>Do not pour chemicals into drains or mix them with other waste. Ask a local authorised facility or pharmacist about safe collection.</p>
+                <p class="guide-tip"><strong>Remember:</strong> Follow the product label and local disposal guidance.</p>
+            </article>
+        </div>
+        <p id="no-results">No matching item found. Try another word or ask your local recycling centre.</p>
+    </main>
+    <script>
+        function filterItems() {
+            const term = document.getElementById("itemSearch").value.toLowerCase().trim();
+            const cards = document.querySelectorAll(".guide-card");
+            let shown = 0;
+            cards.forEach(card => {
+                const match = (card.innerText + " " + card.dataset.search).toLowerCase().includes(term);
+                card.style.display = match ? "" : "none";
+                if (match) shown++;
+            });
+            document.getElementById("no-results").style.display = shown ? "none" : "block";
+        }
+    </script>
+</body>
+</html>
