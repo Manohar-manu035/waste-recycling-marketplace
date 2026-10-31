@@ -1,8 +1,13 @@
-from flask import Flask, render_template, request, send_from_directory, redirect
+from flask import Flask, render_template, request, send_from_directory, redirect, session
 import sqlite3
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
+app.secret_key = "ecosmart-demo-secret-change-before-deployment"
+
+# Demo administrator credentials for the college project.
+ADMIN_EMAIL = "admin@ecosmart.com"
+ADMIN_PASSWORD = "EcoAdmin@123"
 
 
 def init_db():
@@ -141,6 +146,9 @@ def report_problem():
 
 @app.route("/waste-reports")
 def waste_reports():
+    if not session.get("is_admin"):
+        return redirect("/admin-login")
+
     conn = sqlite3.connect("database.db")
     reports = conn.execute("""
         SELECT id, location, problem_type, description, status
@@ -154,6 +162,9 @@ def waste_reports():
 
 @app.route("/update_waste_report/<int:report_id>", methods=["POST"])
 def update_waste_report(report_id):
+    if not session.get("is_admin"):
+        return redirect("/admin-login")
+
     allowed_statuses = {"Submitted", "In Progress", "Resolved"}
     status = request.form.get("status", "Submitted")
 
@@ -169,6 +180,52 @@ def update_waste_report(report_id):
     conn.close()
 
     return redirect("/waste-reports")
+
+
+@app.route("/admin-login", methods=["GET", "POST"])
+def admin_login():
+    error = None
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+        if email == ADMIN_EMAIL and password == ADMIN_PASSWORD:
+            session["is_admin"] = True
+            return redirect("/admin")
+        error = "Invalid administrator email or password."
+    return render_template("admin_login.html", error=error)
+
+
+@app.route("/admin")
+def admin_dashboard():
+    if not session.get("is_admin"):
+        return redirect("/admin-login")
+
+    conn = sqlite3.connect("database.db")
+    total_users = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+    total_pickups = conn.execute("SELECT COUNT(*) FROM pickup_requests").fetchone()[0]
+    total_reports = conn.execute("SELECT COUNT(*) FROM waste_reports").fetchone()[0]
+    pending_pickups = conn.execute(
+        "SELECT COUNT(*) FROM pickup_requests WHERE status = 'Pending'"
+    ).fetchone()[0]
+    open_reports = conn.execute(
+        "SELECT COUNT(*) FROM waste_reports WHERE status != 'Resolved'"
+    ).fetchone()[0]
+    conn.close()
+
+    return render_template(
+        "admin_dashboard.html",
+        total_users=total_users,
+        total_pickups=total_pickups,
+        total_reports=total_reports,
+        pending_pickups=pending_pickups,
+        open_reports=open_reports
+    )
+
+
+@app.route("/admin-logout")
+def admin_logout():
+    session.pop("is_admin", None)
+    return redirect("/admin-login")
 
 
 @app.route("/classify", methods=["GET", "POST"])
@@ -218,6 +275,9 @@ def pickup():
 
 @app.route("/pickup/status")
 def pickup_status():
+    if not session.get("is_admin"):
+        return redirect("/admin-login")
+
     conn = sqlite3.connect("database.db")
     requests = conn.execute("""
         SELECT id, address, waste_type, pickup_date, details, status
@@ -231,6 +291,9 @@ def pickup_status():
 
 @app.route("/update_pickup_status/<int:request_id>", methods=["POST"])
 def update_pickup_status(request_id):
+    if not session.get("is_admin"):
+        return redirect("/admin-login")
+
     allowed_statuses = {"Pending", "Assigned", "Picked Up", "Completed"}
     status = request.form.get("status", "Pending")
 
