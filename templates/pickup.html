@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Waste Pickup - EcoSmart</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">♻️ EcoSmart</div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/classify">AI Classifier</a>
+        <a href="{{ url_for('pickup_status') }}">Pickup Status</a>
+    </div>
+</nav>
+
+<section class="features">
+
+    <h2>🚛 Smart Waste Pickup</h2>
+
+    <p style="margin-bottom: 30px;">
+        Schedule a pickup and help keep your surroundings clean.
+    </p>
+
+    <div class="card" style="max-width: 600px; margin: auto;">
+
+        <h3 style="margin-bottom: 20px;">
+            📦 Pickup Details
+        </h3>
+
+        <form method="POST">
+
+            <label>
+                📍 Pickup Address
+            </label>
+
+            <input
+                type="text"
+                name="address"
+                placeholder="Enter your pickup address"
+                required
+                style="width:100%; padding:14px; margin:10px 0 18px;"
+            >
+
+            <label>
+                🗑️ Waste Type
+            </label>
+
+            <select
+                name="waste_type"
+                required
+                style="width:100%; padding:14px; margin:10px 0 18px;"
+            >
+                <option value="">Select waste type</option>
+                <option value="Plastic">Plastic</option>
+                <option value="Paper">Paper</option>
+                <option value="Glass">Glass</option>
+                <option value="Organic">Organic</option>
+                <option value="E-Waste">E-Waste</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label>
+                📅 Preferred Pickup Date
+            </label>
+
+            <input
+                type="date"
+                name="pickup_date"
+                required
+                style="width:100%; padding:14px; margin:10px 0 18px;"
+            >
+
+            <label>
+                📝 Additional Details
+            </label>
+
+            <textarea
+                name="details"
+                placeholder="Tell us anything important about the waste..."
+                rows="4"
+                style="width:100%; padding:14px; margin:10px 0 20px;"
+            ></textarea>
+
+            <button
+                type="submit"
+                class="primary-btn"
+                style="border:none; cursor:pointer;"
+            >
+                🚛 Request Pickup
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+<footer>
+    <p>© 2026 EcoSmart Waste Management 🌍</p>
+</footer>
+
+</body>
+</html>

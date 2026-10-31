@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sign In - EcoSmart</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <section class="features">
+
+        <h2>Welcome Back 🌱</h2>
+
+        <div class="card" style="max-width: 450px; margin: auto;">
+
+            <form method="POST">
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Email Address"
+                    required
+                    style="width:100%; padding:14px; margin:10px 0;"
+                >
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Password"
+                    required
+                    style="width:100%; padding:14px; margin:10px 0;"
+                >
+
+                <button
+                    type="submit"
+                    class="primary-btn"
+                    style="border:none; cursor:pointer;"
+                >
+                    Sign In
+                </button>
+
+            </form>
+
+            <p style="margin-top:20px;">
+                Don't have an account?
+                <a href="/signup">Create Account</a>
+            </p>
+
+        </div>
+
+    </section>
+
+</body>
+
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Waste Classification - EcoSmart</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="logo">
+            ♻️ EcoSmart
+        </div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/signin">Sign Out</a>
+        </div>
+
+    </nav>
+
+
+    <section class="features">
+
+        <h2>🤖 AI Waste Classification</h2>
+
+        <p style="margin-bottom: 30px;">
+            Upload a photo of waste and our system will identify
+            its category.
+        </p>
+
+
+        <div class="card" style="max-width: 500px; margin: auto;">
+
+            <form method="POST" enctype="multipart/form-data">
+
+                <input
+                    type="file"
+                    name="waste_image"
+                    accept="image/*"
+                    required
+                    style="width:100%; padding:14px; margin:15px 0;"
+                >
+
+                <button
+                    type="submit"
+                    class="primary-btn"
+                    style="border:none; cursor:pointer;"
+                >
+                    🔍 Classify Waste
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+        <p>
+            © 2026 EcoSmart Waste Management 🌍
+        </p>
+    </footer>
+
+</body>
+
+</html>

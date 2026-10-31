@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - EcoSmart</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="logo">
+            ♻️ EcoSmart
+        </div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/signin">Sign Out</a>
+        </div>
+
+    </nav>
+
+
+    <section class="features">
+
+        <h2>Welcome to Your Dashboard 🌱</h2>
+
+        <p style="margin-bottom: 35px;">
+            Manage your waste and contribute to a cleaner environment.
+        </p>
+
+
+        <div class="cards">
+
+            <div class="card">
+                <div class="icon">🤖</div>
+                <h3>AI Waste Classification</h3>
+                <p>
+                    Upload a waste image and identify its category.
+                </p>
+                <br>
+                <a href="/classify" class="primary-btn">Classify Waste</a>
+            </div>
+
+            
+            <div class="card">
+                <div class="icon">📍</div>
+                <h3>Recycling Centers</h3>
+                <p>
+                    Find recycling and waste collection centers.
+                </p>
+                <br>
+                <a href="classify" class="primary-btn">View Centers</a>
+            </div>
+
+
+            <div class="card">
+                <div class="icon">🚛</div>
+                <h3>Waste Pickup</h3>
+                <p>
+                    Request a waste pickup from your location.
+                </p>
+                <br>
+                <a href="/pickup" class="primary-btn">Request Pickup</a>
+            </div>
+
+
+            <div class="card">
+                <div class="icon">🚨</div>
+                <h3>Report Waste Problem</h3>
+                <p>
+                    Report overflowing bins or illegal dumping.
+                </p>
+                <br>
+                <a href="#" class="primary-btn">Report Problem</a>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+        <p>
+            © 2026 EcoSmart Waste Management 🌍
+        </p>
+    </footer>
+
+</body>
+
+</html>

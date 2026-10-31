@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Classification Result - EcoSmart</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="logo">
+            ♻️ EcoSmart
+        </div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+        </div>
+
+    </nav>
+
+
+    <section class="features">
+
+        <h2>🤖 Waste Classification Result</h2>
+
+        <div class="card" style="max-width: 550px; margin: auto;">
+
+            <img
+                src="{{ image_url }}"
+                alt="Uploaded Waste Image"
+                style="max-width:100%; max-height:350px; border-radius:15px;"
+            >
+
+            <h3 style="margin-top:25px;">
+                Waste Category
+            </h3>
+
+            <p style="font-size:20px; margin-top:10px;">
+                {{ category }}
+            </p>
+            <h3 style="margin-top:25px;">
+    ♻️ Recommended Action
+</h3>
+
+<p style="margin-top:10px;">
+    {{ advice }}
+</p>
+            <p style="margin-top:20px;">
+                {{ message }}
+            </p>
+
+            <br>
+
+            <a href="/classify" class="primary-btn">
+                Classify Another Image
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+        <p>
+            © 2026 EcoSmart Waste Management 🌍
+        </p>
+    </footer>
+
+</body>
+
+</html>

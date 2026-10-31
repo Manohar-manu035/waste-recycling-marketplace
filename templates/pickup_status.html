@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pickup Status - EcoSmart</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">♻️ EcoSmart</div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+    </div>
+</nav>
+
+<section class="features">
+
+    <h2>🚛 My Pickup Requests</h2>
+
+    <div class="cards">
+
+        {% for request in requests %}
+
+        <div class="card">
+
+            <h3>Pickup Request #{{ request[0] }}</h3>
+
+            <p style="margin-top:15px;">
+                <strong>Address:</strong> {{ request[1] }}
+            </p>
+
+            <p style="margin-top:10px;">
+                <strong>Waste Type:</strong> {{ request[2] }}
+            </p>
+
+            <p style="margin-top:10px;">
+                <strong>Status:</strong> {{ request[5] }}
+            </p>
+            <form action="{{ url_for('update_pickup_status', request_id=request[0]) }}" method="POST" style="margin-top:15px;">
+    <select name="status">
+        <option value="Pending" {% if request[5] == "Pending" %}selected{% endif %}>Pending</option>
+        <option value="Assigned" {% if request[5] == "Assigned" %}selected{% endif %}>Assigned</option>
+        <option value="Picked Up" {% if request[5] == "Picked Up" %}selected{% endif %}>Picked Up</option>
+        <option value="Completed" {% if request[5] == "Completed" %}selected{% endif %}>Completed</option>
+    </select>
+
+    <button type="submit">Update Status</button>
+</form>
+
+        </div>
+
+        {% else %}
+
+        <div class="card">
+            <h3>No pickup requests yet.</h3>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<footer>
+    <p>© 2026 EcoSmart Waste Management 🌍</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EcoSmart - Smart Waste Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+
+        <div class="logo">
+            ♻️ EcoSmart
+        </div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="#">About</a>
+            <a href="#">Services</a>
+            <a href="#">Contact</a>
+            <a href="/signin">Sign In</a>
+            <a href="/signup">Sign Up</a>
+        </div>
+
+    </nav>
+
+
+    <!-- Hero Section -->
+    <section class="hero">
+
+        <div class="hero-text">
+
+            <h1>
+                Smart Solutions for a Cleaner Future 🌱
+            </h1>
+
+            <p>
+                Manage waste smarter, recycle better and help create
+                a cleaner and healthier environment.
+            </p>
+
+            <a href="/signup" class="primary-btn">
+                Get Started
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Features -->
+    <section class="features">
+
+        <h2>What Can You Do?</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <div class="icon">🤖</div>
+                <h3>AI Waste Classification</h3>
+                <p>
+                    Upload a waste image and identify the type of waste
+                    using AI.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="icon">📍</div>
+                <h3>Recycling Centers</h3>
+                <p>
+                    Find nearby recycling and waste collection centers.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="icon">🚛</div>
+                <h3>Waste Pickup</h3>
+                <p>
+                    Request waste pickup and track your request.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="icon">🚨</div>
+                <h3>Report Waste Problems</h3>
+                <p>
+                    Report overflowing bins and other waste problems.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer>
+        <p>
+            © 2026 EcoSmart Waste Management | Building a Cleaner Future 🌍
+        </p>
+    </footer>
+
+</body>
+
+</html>
