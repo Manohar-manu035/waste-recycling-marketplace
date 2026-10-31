@@ -98,6 +98,11 @@ def signin():
     return render_template("signin.html")
 
 
+@app.route("/dashboard")
+def dashboard():
+    return render_template("dashboard.html")
+
+
 @app.route("/recycling-centers")
 def recycling_centers():
     return render_template("recycling_centers.html")
