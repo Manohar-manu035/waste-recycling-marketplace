@@ -152,6 +152,25 @@ def waste_reports():
     return render_template("waste_reports.html", reports=reports)
 
 
+@app.route("/update_waste_report/<int:report_id>", methods=["POST"])
+def update_waste_report(report_id):
+    allowed_statuses = {"Submitted", "In Progress", "Resolved"}
+    status = request.form.get("status", "Submitted")
+
+    if status not in allowed_statuses:
+        return "Invalid report status.", 400
+
+    conn = sqlite3.connect("database.db")
+    conn.execute(
+        "UPDATE waste_reports SET status = ? WHERE id = ?",
+        (status, report_id)
+    )
+    conn.commit()
+    conn.close()
+
+    return redirect("/waste-reports")
+
+
 @app.route("/classify", methods=["GET", "POST"])
 def classify():
     if request.method == "POST":
