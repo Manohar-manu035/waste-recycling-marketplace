@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Waste Problem - EcoSmart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .report-wrap { max-width: 700px; margin: 45px auto; padding: 20px; }
+        .report-panel { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 22px rgba(0,0,0,.08); }
+        .report-panel h1 { color: #176b45; text-align: center; }
+        .report-panel label { display: block; margin: 16px 0 7px; font-weight: 600; }
+        .report-panel input, .report-panel select, .report-panel textarea { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #cbd5d1; border-radius: 8px; font-size: 15px; }
+        .report-panel textarea { min-height: 120px; resize: vertical; }
+        .report-panel button { margin-top: 20px; padding: 13px 22px; border: 0; border-radius: 8px; background: #198754; color: white; font-size: 16px; cursor: pointer; }
+        .report-success { text-align: center; color: #176b45; padding: 20px; }
+        .report-back { display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">♻️ EcoSmart</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/signin">Sign Out</a>
+        </div>
+    </nav>
+
+    <main class="report-wrap">
+        <section class="report-panel">
+            {% if submitted %}
+                <div class="report-success">
+                    <h1>✅ Report Submitted!</h1>
+                    <p>Thank you for helping keep the environment clean. Your report has been saved.</p>
+                    <a href="/dashboard" class="primary-btn report-back">Back to Dashboard</a>
+                </div>
+            {% else %}
+                <h1>🚨 Report a Waste Problem</h1>
+                <p>Tell us about overflowing bins, illegal dumping or other waste issues.</p>
+                <form method="POST">
+                    <label for="location">Problem Location</label>
+                    <input type="text" id="location" name="location" placeholder="Enter area, street or PIN code" required>
+
+                    <label for="problem_type">Problem Type</label>
+                    <select id="problem_type" name="problem_type" required>
+                        <option value="">Select a problem</option>
+                        <option>Overflowing garbage bin</option>
+                        <option>Illegal waste dumping</option>
+                        <option>Uncollected waste</option>
+                        <option>Other</option>
+                    </select>
+
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" placeholder="Describe the problem..." required></textarea>
+
+                    <button type="submit">Submit Report</button>
+                </form>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
