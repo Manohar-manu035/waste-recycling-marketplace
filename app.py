@@ -120,6 +120,51 @@ def dashboard():
 
 
 
+@app.route("/marketplace", methods=["GET", "POST"])
+def marketplace():
+    error = None
+    if request.method == "POST":
+        seller_name = request.form.get("seller_name", "").strip()
+        item_name = request.form.get("item_name", "").strip()
+        category = request.form.get("category", "").strip()
+        quantity = request.form.get("quantity", "").strip()
+        location = request.form.get("location", "").strip()
+        contact_email = request.form.get("contact_email", "").strip()
+        description = request.form.get("description", "").strip()
+        try:
+            expected_price = float(request.form.get("expected_price", ""))
+            if expected_price < 0:
+                raise ValueError
+        except ValueError:
+            error = "Enter a valid expected price (zero or more)."
+        else:
+            if not all([seller_name, item_name, category, quantity, location, contact_email]):
+                error = "Please complete all required fields."
+            else:
+                conn = sqlite3.connect("database.db")
+                conn.execute("""
+                    INSERT INTO marketplace_listings
+                    (seller_name, item_name, category, quantity, expected_price,
+                     location, contact_email, description)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """, (seller_name, item_name, category, quantity, expected_price,
+                      location, contact_email, description))
+                conn.commit()
+                conn.close()
+                return redirect("/marketplace?listed=1")
+
+    conn = sqlite3.connect("database.db")
+    listings = conn.execute("""
+        SELECT seller_name, item_name, category, quantity, expected_price,
+               location, contact_email, description
+        FROM marketplace_listings WHERE status = 'Available'
+        ORDER BY id DESC
+    """).fetchall()
+    conn.close()
+    return render_template("marketplace.html", listings=listings, error=error,
+                           listed=request.args.get("listed") == "1")
+
+
 @app.route("/waste-guide")
 def waste_guide():
     return render_template("waste_guide.html")
