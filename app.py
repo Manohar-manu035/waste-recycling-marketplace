@@ -1,12 +1,10 @@
-from flask import Flask, render_template, request,send_from_directory, redirect
+from flask import Flask, render_template, request, send_from_directory, redirect
 import sqlite3
-from werkzeug.security import generate_password_hash
-from werkzeug.security import check_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 
 
-# Create database and users table
 def init_db():
     conn = sqlite3.connect("database.db")
 
@@ -18,14 +16,34 @@ def init_db():
             password TEXT NOT NULL
         )
     """)
+
     conn.execute("""
-    CREATE TABLE IF NOT EXISTS pickup_requests (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        address TEXT NOT NULL,
-        waste_type TEXT NOT NULL,
-        status TEXT DEFAULT 'Pending'
-    )
-""")
+        CREATE TABLE IF NOT EXISTS pickup_requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            address TEXT NOT NULL,
+            waste_type TEXT NOT NULL,
+            pickup_date TEXT,
+            details TEXT,
+            status TEXT DEFAULT 'Pending'
+        )
+    """)
+
+    # Safely upgrade databases created by earlier versions of the project.
+    columns = {
+        column[1]
+        for column in conn.execute("PRAGMA table_info(pickup_requests)").fetchall()
+    }
+
+    if "pickup_date" not in columns:
+        conn.execute("ALTER TABLE pickup_requests ADD COLUMN pickup_date TEXT")
+
+    if "details" not in columns:
+        conn.execute("ALTER TABLE pickup_requests ADD COLUMN details TEXT")
+
+    if "status" not in columns:
+        conn.execute(
+            "ALTER TABLE pickup_requests ADD COLUMN status TEXT DEFAULT 'Pending'"
+        )
 
     conn.commit()
     conn.close()
@@ -38,28 +56,21 @@ def home():
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
-
     if request.method == "POST":
-
         name = request.form["name"]
         email = request.form["email"]
         password = request.form["password"]
-
         hashed_password = generate_password_hash(password)
 
         try:
             conn = sqlite3.connect("database.db")
-
             conn.execute(
                 "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
                 (name, email, hashed_password)
             )
-
             conn.commit()
             conn.close()
-
             return "Account created successfully!"
-
         except sqlite3.IntegrityError:
             return "This email is already registered."
 
@@ -68,19 +79,15 @@ def signup():
 
 @app.route("/signin", methods=["GET", "POST"])
 def signin():
-
     if request.method == "POST":
-
         email = request.form["email"]
         password = request.form["password"]
 
         conn = sqlite3.connect("database.db")
-
         user = conn.execute(
             "SELECT * FROM users WHERE email = ?",
             (email,)
         ).fetchone()
-
         conn.close()
 
         if user and check_password_hash(user[3], password):
@@ -89,13 +96,13 @@ def signin():
         return "Invalid email or password."
 
     return render_template("signin.html")
+
+
 @app.route("/classify", methods=["GET", "POST"])
 def classify():
     if request.method == "POST":
         image = request.files["waste_image"]
-
         image.save("uploads/" + image.filename)
-
         image_url = "/uploads/" + image.filename
 
         return render_template(
@@ -107,83 +114,67 @@ def classify():
         )
 
     return render_template("classify.html")
+
+
 @app.route("/uploads/<filename>")
 def uploaded_file(filename):
     return send_from_directory("uploads", filename)
+
+
 @app.route("/pickup", methods=["GET", "POST"])
 def pickup():
     if request.method == "POST":
         address = request.form["address"]
         waste_type = request.form["waste_type"]
         pickup_date = request.form["pickup_date"]
-        details = request.form["details"]
+        details = request.form.get("details", "")
 
         conn = sqlite3.connect("database.db")
-        # Add status column if it does not exist
-        columns = conn.execute("PRAGMA table_info(pickup_requests)").fetchall()
-
-        if not any(column[1] == "status" for column in columns):
-            conn.execute(
-                "ALTER TABLE pickup_requests ADD COLUMN status TEXT DEFAULT 'Pending'"
-            )
-
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS pickup_requests (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                address TEXT NOT NULL,
-                waste_type TEXT NOT NULL,
-                pickup_date TEXT NOT NULL,
-                details TEXT
-            )
-        """)
-
         conn.execute("""
             INSERT INTO pickup_requests
-            (address, waste_type, pickup_date, details, status)
-            VALUES (?, ?, ?, ?,? )
+                (address, waste_type, pickup_date, details, status)
+            VALUES (?, ?, ?, ?, ?)
         """, (address, waste_type, pickup_date, details, "Pending"))
-
         conn.commit()
         conn.close()
 
         return "Pickup request submitted successfully! 🚛"
 
     return render_template("pickup.html")
+
+
 @app.route("/pickup/status")
 def pickup_status():
     conn = sqlite3.connect("database.db")
-
-    # Add status column if it does not exist
-    columns = conn.execute("PRAGMA table_info(pickup_requests)").fetchall()
-
-    if not any(column[1] == "status" for column in columns):
-        conn.execute(
-            "ALTER TABLE pickup_requests ADD COLUMN status TEXT DEFAULT 'Pending'"
-        )
-        conn.commit()
-
-    requests = conn.execute(
-        "SELECT * FROM pickup_requests ORDER BY id DESC"
-    ).fetchall()
-
+    requests = conn.execute("""
+        SELECT id, address, waste_type, pickup_date, details, status
+        FROM pickup_requests
+        ORDER BY id DESC
+    """).fetchall()
     conn.close()
 
     return render_template("pickup_status.html", requests=requests)
+
+
 @app.route("/update_pickup_status/<int:request_id>", methods=["POST"])
 def update_pickup_status(request_id):
-    status = request.form["status"]
+    allowed_statuses = {"Pending", "Assigned", "Picked Up", "Completed"}
+    status = request.form.get("status", "Pending")
+
+    if status not in allowed_statuses:
+        return "Invalid pickup status.", 400
 
     conn = sqlite3.connect("database.db")
-
     conn.execute(
         "UPDATE pickup_requests SET status = ? WHERE id = ?",
         (status, request_id)
     )
-
     conn.commit()
     conn.close()
 
     return redirect("/pickup/status")
+
+
 if __name__ == "__main__":
     init_db()
     app.run(debug=True)
