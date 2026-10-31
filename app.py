@@ -98,6 +98,11 @@ def signin():
     return render_template("signin.html")
 
 
+@app.route("/recycling-centers")
+def recycling_centers():
+    return render_template("recycling_centers.html")
+
+
 @app.route("/classify", methods=["GET", "POST"])
 def classify():
     if request.method == "POST":
