@@ -45,6 +45,17 @@ def init_db():
             "ALTER TABLE pickup_requests ADD COLUMN status TEXT DEFAULT 'Pending'"
         )
 
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS waste_reports (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            location TEXT NOT NULL,
+            problem_type TEXT NOT NULL,
+            description TEXT NOT NULL,
+            status TEXT DEFAULT 'Submitted'
+        )
+    """)
+
     conn.commit()
     conn.close()
 
@@ -106,6 +117,26 @@ def dashboard():
 @app.route("/recycling-centers")
 def recycling_centers():
     return render_template("recycling_centers.html")
+
+
+@app.route("/report-problem", methods=["GET", "POST"])
+def report_problem():
+    if request.method == "POST":
+        location = request.form["location"].strip()
+        problem_type = request.form["problem_type"]
+        description = request.form["description"].strip()
+
+        conn = sqlite3.connect("database.db")
+        conn.execute("""
+            INSERT INTO waste_reports (location, problem_type, description)
+            VALUES (?, ?, ?)
+        """, (location, problem_type, description))
+        conn.commit()
+        conn.close()
+
+        return render_template("report_problem.html", submitted=True)
+
+    return render_template("report_problem.html", submitted=False)
 
 
 @app.route("/classify", methods=["GET", "POST"])
