@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Eco Impact - EcoSmart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .impact-wrap { max-width: 1000px; margin: 35px auto; padding: 20px; }
+        .impact-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 18px; margin: 28px 0; }
+        .impact-card { background: white; padding: 25px; border-radius: 14px; box-shadow: 0 3px 12px rgba(0,0,0,.08); }
+        .impact-icon { font-size: 32px; }
+        .impact-number { font-size: 34px; font-weight: bold; color: #247447; margin: 8px 0; }
+        .impact-note { background: #eef8f0; border-radius: 12px; padding: 18px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">♻️ EcoSmart</div>
+        <div class="nav-links"><a href="/dashboard">Dashboard</a></div>
+    </nav>
+    <main class="impact-wrap">
+        <h2>🌍 Our Community Eco Impact</h2>
+        <p>Every responsible action helps build a cleaner community. Here is the activity recorded in EcoSmart.</p>
+        <div class="impact-grid">
+            <section class="impact-card">
+                <div class="impact-icon">🚛</div>
+                <h3>Pickup Requests</h3>
+                <div class="impact-number">{{ total_pickups }}</div>
+                <p>Total pickup requests submitted.</p>
+            </section>
+            <section class="impact-card">
+                <div class="impact-icon">♻️</div>
+                <h3>Completed Pickups</h3>
+                <div class="impact-number">{{ completed_pickups }}</div>
+                <p>Requests marked as picked up or completed.</p>
+            </section>
+            <section class="impact-card">
+                <div class="impact-icon">📍</div>
+                <h3>Waste Reports</h3>
+                <div class="impact-number">{{ total_reports }}</div>
+                <p>Community waste problems reported.</p>
+            </section>
+            <section class="impact-card">
+                <div class="impact-icon">✅</div>
+                <h3>Resolved Reports</h3>
+                <div class="impact-number">{{ resolved_reports }}</div>
+                <p>Reports marked as resolved.</p>
+            </section>
+        </div>
+        <div class="impact-note">
+            <strong>Our promise:</strong> These numbers come directly from EcoSmart records. They show community activity, not measured kilograms of recycled waste or calculated carbon savings.
+        </div>
+    </main>
+</body>
+</html>
