@@ -60,6 +60,40 @@
 
             <p style="margin-top:20px;">{{ message }}</p>
 
+            <section style="margin-top:28px;text-align:left;border-top:1px solid #dce8df;padding-top:20px;">
+                <h3>🤝 Smart Offer Advisor for Sellers</h3>
+                <p style="margin:10px 0;">EcoSmart checks pending offers on your own available listings in this material category.</p>
+
+                {% if matching_offers %}
+                    {% if recommended_offer %}
+                    <div style="background:#e8f7ec;padding:15px;border-radius:10px;margin:14px 0;">
+                        <strong>Suggested offer to review</strong>
+                        <p style="margin-top:8px;">Buyer: <strong>{{ recommended_offer.buyer_name }}</strong></p>
+                        <p>Offer: <strong>₹{{ "%.2f"|format(recommended_offer.offer_price) }}</strong></p>
+                        <p>Listing: {{ recommended_offer.item_name }} ({{ recommended_offer.listing_quantity }})</p>
+                        <p style="margin-top:8px;">This is the highest pending offer found for your matching material listings. Review the buyer's details and collection arrangement before deciding.</p>
+                    </div>
+                    {% endif %}
+
+                    <h4 style="margin:16px 0 8px;">Offer comparison</h4>
+                    {% for offer in matching_offers %}
+                    <div style="border:1px solid #dce8df;border-radius:9px;padding:12px;margin:9px 0;">
+                        <p><strong>{{ offer.buyer_name }}</strong> — ₹{{ "%.2f"|format(offer.offer_price) }}</p>
+                        <p style="font-size:14px;">{{ offer.item_name }} · {{ offer.listing_quantity }}</p>
+                        {% if offer.message %}<p style="font-size:14px;">Message: {{ offer.message }}</p>{% endif %}
+                        <p style="font-size:13px;color:#63756b;">Offer status: {{ offer.status }}</p>
+                    </div>
+                    {% endfor %}
+                    <p style="font-size:13px;color:#63756b;">The suggested offer is based on the highest pending total offer, not a guarantee of the best deal. Compare collection costs, timing, buyer details and material condition yourself. The sample estimated value above is only a guide and may not match a listing with a different quantity.</p>
+                {% else %}
+                    <div style="background:#f5faf6;padding:14px;border-radius:9px;margin-top:12px;">
+                        <strong>No matching pending offers found.</strong>
+                        <p style="margin-top:7px;">To use the advisor, list this material in the marketplace and wait for buyers to send offers. New offers on your own listing will appear here when you run the estimator again.</p>
+                        <a href="{{ url_for('marketplace') }}" class="primary-btn" style="display:inline-block;margin-top:10px;">Open Marketplace</a>
+                    </div>
+                {% endif %}
+            </section>
+
             <br>
 
             <a href="/classify" class="primary-btn">
