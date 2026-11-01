@@ -248,6 +248,11 @@ def marketplace():
             return redirect(url_for("marketplace"))
 
         if action == "make_offer":
+            if role not in {"recycler", "both"}:
+                conn.close()
+                flash("Your account is set up as a seller. You can list materials and manage buyer offers, but only recycler/buyer accounts can make purchase offers.")
+                return redirect(url_for("marketplace"))
+
             listing_id = request.form.get("listing_id", type=int)
             message = request.form.get("message", "").strip()
             try:
