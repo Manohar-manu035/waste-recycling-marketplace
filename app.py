@@ -1,17 +1,33 @@
-from flask import Flask, render_template, request, send_from_directory, redirect, session
+from flask import Flask, render_template, request, redirect, session, url_for, flash
 import sqlite3
+from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = "ecosmart-demo-secret-change-before-deployment"
 
-# Demo administrator credentials for the college project.
 ADMIN_EMAIL = "admin@ecosmart.com"
 ADMIN_PASSWORD = "EcoAdmin@123"
+DB_NAME = "database.db"
+
+
+def get_db():
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if not session.get("user_id"):
+            return redirect(url_for("signin"))
+        return view(*args, **kwargs)
+    return wrapped_view
 
 
 def init_db():
-    conn = sqlite3.connect("database.db")
+    conn = get_db()
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS users (
@@ -21,6 +37,9 @@ def init_db():
             password TEXT NOT NULL
         )
     """)
+    user_columns = {row["name"] for row in conn.execute("PRAGMA table_info(users)")}
+    if "role" not in user_columns:
+        conn.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'both'")
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS pickup_requests (
@@ -33,23 +52,71 @@ def init_db():
         )
     """)
 
-    # Safely upgrade databases created by earlier versions of the project.
-    columns = {
-        column[1]
-        for column in conn.execute("PRAGMA table_info(pickup_requests)").fetchall()
-    }
+    pickup_columns = {row["name"] for row in conn.execute("PRAGMA table_info(pickup_requests)")}
+    for column, definition in {
+        "pickup_date": "TEXT",
+        "details": "TEXT",
+        "status": "TEXT DEFAULT 'Pending'"
+    }.items():
+        if column not in pickup_columns:
+            conn.execute(f"ALTER TABLE pickup_requests ADD COLUMN {column} {definition}")
 
-    if "pickup_date" not in columns:
-        conn.execute("ALTER TABLE pickup_requests ADD COLUMN pickup_date TEXT")
-
-    if "details" not in columns:
-        conn.execute("ALTER TABLE pickup_requests ADD COLUMN details TEXT")
-
-    if "status" not in columns:
-        conn.execute(
-            "ALTER TABLE pickup_requests ADD COLUMN status TEXT DEFAULT 'Pending'"
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS marketplace_listings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            seller_id INTEGER,
+            seller_name TEXT NOT NULL,
+            item_name TEXT NOT NULL,
+            category TEXT NOT NULL,
+            quantity TEXT NOT NULL,
+            expected_price REAL NOT NULL DEFAULT 0,
+            location TEXT NOT NULL,
+            contact_email TEXT,
+            description TEXT,
+            status TEXT NOT NULL DEFAULT 'Available',
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
+    """)
+    listing_columns = {row["name"] for row in conn.execute("PRAGMA table_info(marketplace_listings)")}
+    listing_migrations = {
+        "seller_id": "INTEGER",
+        "status": "TEXT NOT NULL DEFAULT 'Available'",
+        "created_at": "TEXT"
+    }
+    for column, definition in listing_migrations.items():
+        if column not in listing_columns:
+            conn.execute(f"ALTER TABLE marketplace_listings ADD COLUMN {column} {definition}")
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS marketplace_offers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            listing_id INTEGER NOT NULL,
+            buyer_id INTEGER NOT NULL,
+            offer_price REAL NOT NULL,
+            message TEXT,
+            status TEXT NOT NULL DEFAULT 'Pending',
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (listing_id) REFERENCES marketplace_listings(id),
+            FOREIGN KEY (buyer_id) REFERENCES users(id)
+        )
+    """)
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS marketplace_collections (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            listing_id INTEGER NOT NULL,
+            offer_id INTEGER NOT NULL,
+            seller_id INTEGER NOT NULL,
+            buyer_id INTEGER NOT NULL,
+            collection_date TEXT,
+            collection_location TEXT,
+            notes TEXT,
+            status TEXT NOT NULL DEFAULT 'Arrange Collection',
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (listing_id) REFERENCES marketplace_listings(id),
+            FOREIGN KEY (offer_id) REFERENCES marketplace_offers(id)
+        )
+    """)
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS waste_reports (
@@ -73,22 +140,28 @@ def home():
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     if request.method == "POST":
-        name = request.form["name"]
-        email = request.form["email"]
-        password = request.form["password"]
-        hashed_password = generate_password_hash(password)
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        role = request.form.get("role", "both")
+
+        if role not in {"seller", "recycler", "both"}:
+            role = "both"
+        if not name or not email or len(password) < 6:
+            return render_template("signup.html", error="Enter your details and use a password with at least 6 characters.")
 
         try:
-            conn = sqlite3.connect("database.db")
+            conn = get_db()
             conn.execute(
-                "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
-                (name, email, hashed_password)
+                "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",
+                (name, email, generate_password_hash(password), role)
             )
             conn.commit()
             conn.close()
-            return "Account created successfully!"
+            flash("Account created. Please sign in.")
+            return redirect(url_for("signin"))
         except sqlite3.IntegrityError:
-            return "This email is already registered."
+            return render_template("signup.html", error="This email is already registered.")
 
     return render_template("signup.html")
 
@@ -96,73 +169,269 @@ def signup():
 @app.route("/signin", methods=["GET", "POST"])
 def signin():
     if request.method == "POST":
-        email = request.form["email"]
-        password = request.form["password"]
-
-        conn = sqlite3.connect("database.db")
-        user = conn.execute(
-            "SELECT * FROM users WHERE email = ?",
-            (email,)
-        ).fetchone()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        conn = get_db()
+        user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
         conn.close()
 
-        if user and check_password_hash(user[3], password):
-            return render_template("dashboard.html")
+        if user and check_password_hash(user["password"], password):
+            session.clear()
+            session["user_id"] = user["id"]
+            session["user_name"] = user["name"]
+            session["user_role"] = user["role"] if "role" in user.keys() else "both"
+            return redirect(url_for("dashboard"))
 
-        return "Invalid email or password."
+        return render_template("signin.html", error="Invalid email or password.")
 
     return render_template("signin.html")
 
 
-@app.route("/dashboard")
-def dashboard():
-    return render_template("dashboard.html")
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("home"))
 
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    return render_template("dashboard.html", user_name=session.get("user_name", "User"))
 
 
 @app.route("/marketplace", methods=["GET", "POST"])
+@login_required
 def marketplace():
-    error = None
-    if request.method == "POST":
-        seller_name = request.form.get("seller_name", "").strip()
-        item_name = request.form.get("item_name", "").strip()
-        category = request.form.get("category", "").strip()
-        quantity = request.form.get("quantity", "").strip()
-        location = request.form.get("location", "").strip()
-        contact_email = request.form.get("contact_email", "").strip()
-        description = request.form.get("description", "").strip()
-        try:
-            expected_price = float(request.form.get("expected_price", ""))
-            if expected_price < 0:
-                raise ValueError
-        except ValueError:
-            error = "Enter a valid expected price (zero or more)."
-        else:
-            if not all([seller_name, item_name, category, quantity, location, contact_email]):
-                error = "Please complete all required fields."
-            else:
-                conn = sqlite3.connect("database.db")
-                conn.execute("""
-                    INSERT INTO marketplace_listings
-                    (seller_name, item_name, category, quantity, expected_price,
-                     location, contact_email, description)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """, (seller_name, item_name, category, quantity, expected_price,
-                      location, contact_email, description))
-                conn.commit()
-                conn.close()
-                return redirect("/marketplace?listed=1")
+    user_id = session["user_id"]
+    role = session.get("user_role", "both")
 
-    conn = sqlite3.connect("database.db")
+    if request.method == "POST":
+        action = request.form.get("action", "")
+        conn = get_db()
+
+        if action == "create_listing":
+            if role not in {"seller", "both"}:
+                conn.close()
+                flash("Your account is set up as a recycler/buyer. Choose a seller or both role to list materials.")
+                return redirect(url_for("marketplace"))
+
+            item_name = request.form.get("item_name", "").strip()
+            category = request.form.get("category", "").strip()
+            quantity = request.form.get("quantity", "").strip()
+            location = request.form.get("location", "").strip()
+            description = request.form.get("description", "").strip()
+            try:
+                expected_price = float(request.form.get("expected_price", "0"))
+                if expected_price < 0:
+                    raise ValueError
+            except ValueError:
+                conn.close()
+                flash("Enter a valid expected price.")
+                return redirect(url_for("marketplace"))
+
+            if not all([item_name, category, quantity, location]):
+                conn.close()
+                flash("Please complete all required listing fields.")
+                return redirect(url_for("marketplace"))
+
+            seller = conn.execute("SELECT name, email FROM users WHERE id = ?", (user_id,)).fetchone()
+            conn.execute("""
+                INSERT INTO marketplace_listings
+                (seller_id, seller_name, item_name, category, quantity, expected_price,
+                 location, contact_email, description, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Available')
+            """, (user_id, seller["name"], item_name, category, quantity, expected_price,
+                  location, seller["email"], description))
+            conn.commit()
+            conn.close()
+            flash("Your recyclable material has been listed.")
+            return redirect(url_for("marketplace"))
+
+        if action == "make_offer":
+            listing_id = request.form.get("listing_id", type=int)
+            message = request.form.get("message", "").strip()
+            try:
+                offer_price = float(request.form.get("offer_price", ""))
+                if offer_price < 0:
+                    raise ValueError
+            except ValueError:
+                conn.close()
+                flash("Enter a valid offer amount.")
+                return redirect(url_for("marketplace"))
+
+            listing = conn.execute(
+                "SELECT seller_id, status FROM marketplace_listings WHERE id = ?",
+                (listing_id,)
+            ).fetchone()
+            if not listing or listing["status"] != "Available" or listing["seller_id"] == user_id:
+                conn.close()
+                flash("This listing is no longer available for offers.")
+                return redirect(url_for("marketplace"))
+            if role not in {"recycler", "both"}:
+                conn.close()
+                flash("Your account is set up as a seller. Choose a recycler or both role to make offers.")
+                return redirect(url_for("marketplace"))
+
+            conn.execute("""
+                INSERT INTO marketplace_offers (listing_id, buyer_id, offer_price, message)
+                VALUES (?, ?, ?, ?)
+            """, (listing_id, user_id, offer_price, message))
+            conn.commit()
+            conn.close()
+            flash("Your offer has been sent to the seller.")
+            return redirect(url_for("marketplace"))
+
+        if action == "accept_offer":
+            offer_id = request.form.get("offer_id", type=int)
+            offer = conn.execute("""
+                SELECT o.id, o.listing_id, o.status, l.seller_id
+                FROM marketplace_offers o
+                JOIN marketplace_listings l ON l.id = o.listing_id
+                WHERE o.id = ?
+            """, (offer_id,)).fetchone()
+
+            if not offer or offer["seller_id"] != user_id or offer["status"] != "Pending":
+                conn.close()
+                flash("You cannot accept this offer.")
+                return redirect(url_for("marketplace"))
+
+            conn.execute("UPDATE marketplace_offers SET status = 'Rejected' WHERE listing_id = ? AND id != ? AND status = 'Pending'",
+                         (offer["listing_id"], offer_id))
+            conn.execute("UPDATE marketplace_offers SET status = 'Accepted' WHERE id = ?", (offer_id,))
+            conn.execute("UPDATE marketplace_listings SET status = 'Offer Accepted' WHERE id = ?", (offer["listing_id"],))
+            existing = conn.execute("SELECT id FROM marketplace_collections WHERE offer_id = ?", (offer_id,)).fetchone()
+            if not existing:
+                buyer_id = conn.execute("SELECT buyer_id FROM marketplace_offers WHERE id = ?", (offer_id,)).fetchone()["buyer_id"]
+                conn.execute("""
+                    INSERT INTO marketplace_collections (listing_id, offer_id, seller_id, buyer_id)
+                    VALUES (?, ?, ?, ?)
+                """, (offer["listing_id"], offer_id, user_id, buyer_id))
+            conn.commit()
+            conn.close()
+            flash("Offer accepted. The seller and recycler can now arrange collection.")
+            return redirect(url_for("marketplace") + "#collections")
+
+        if action == "schedule_collection":
+            collection_id = request.form.get("collection_id", type=int)
+            collection_date = request.form.get("collection_date", "").strip()
+            collection_location = request.form.get("collection_location", "").strip()
+            notes = request.form.get("notes", "").strip()
+            collection = conn.execute(
+                "SELECT seller_id, buyer_id FROM marketplace_collections WHERE id = ?",
+                (collection_id,)
+            ).fetchone()
+            if not collection or user_id not in (collection["seller_id"], collection["buyer_id"]):
+                conn.close()
+                flash("You cannot update this collection.")
+                return redirect(url_for("marketplace"))
+            if not collection_date or not collection_location:
+                conn.close()
+                flash("Enter a collection date and agreed collection point.")
+                return redirect(url_for("marketplace") + "#collections")
+            conn.execute("""
+                UPDATE marketplace_collections
+                SET collection_date = ?, collection_location = ?, notes = ?, status = 'Scheduled'
+                WHERE id = ?
+            """, (collection_date, collection_location, notes, collection_id))
+            conn.commit()
+            conn.close()
+            flash("Collection details saved.")
+            return redirect(url_for("marketplace") + "#collections")
+
+        if action == "update_collection":
+            collection_id = request.form.get("collection_id", type=int)
+            new_status = request.form.get("status", "")
+            if new_status not in {"Collected", "Completed"}:
+                conn.close()
+                flash("Invalid collection status.")
+                return redirect(url_for("marketplace") + "#collections")
+            collection = conn.execute(
+                "SELECT seller_id, buyer_id FROM marketplace_collections WHERE id = ?",
+                (collection_id,)
+            ).fetchone()
+            if not collection or user_id not in (collection["seller_id"], collection["buyer_id"]):
+                conn.close()
+                flash("You cannot update this collection.")
+                return redirect(url_for("marketplace") + "#collections")
+            conn.execute("UPDATE marketplace_collections SET status = ? WHERE id = ?", (new_status, collection_id))
+            if new_status == "Completed":
+                conn.execute("UPDATE marketplace_listings SET status = 'Completed' WHERE id = (SELECT listing_id FROM marketplace_collections WHERE id = ?)",
+                             (collection_id,))
+            conn.commit()
+            conn.close()
+            flash("Collection status updated.")
+            return redirect(url_for("marketplace") + "#collections")
+
+        conn.close()
+        flash("Please choose a valid marketplace action.")
+        return redirect(url_for("marketplace"))
+
+    conn = get_db()
     listings = conn.execute("""
-        SELECT seller_name, item_name, category, quantity, expected_price,
-               location, contact_email, description
-        FROM marketplace_listings WHERE status = 'Available'
-        ORDER BY id DESC
+        SELECT l.*, u.name AS seller_display_name
+        FROM marketplace_listings l
+        LEFT JOIN users u ON u.id = l.seller_id
+        WHERE l.status = 'Available'
+        ORDER BY l.id DESC
     """).fetchall()
+
+    my_listings = conn.execute("""
+        SELECT * FROM marketplace_listings WHERE seller_id = ? ORDER BY id DESC
+    """, (user_id,)).fetchall()
+
+    offers_by_listing = {}
+    for listing in my_listings:
+        offers_by_listing[listing["id"]] = conn.execute("""
+            SELECT o.*, u.name AS buyer_name
+            FROM marketplace_offers o
+            JOIN users u ON u.id = o.buyer_id
+            WHERE o.listing_id = ? ORDER BY o.id DESC
+        """, (listing["id"],)).fetchall()
+
+    my_offers = conn.execute("""
+        SELECT o.*, l.item_name, l.category, l.status AS listing_status, u.name AS seller_name
+        FROM marketplace_offers o
+        JOIN marketplace_listings l ON l.id = o.listing_id
+        LEFT JOIN users u ON u.id = l.seller_id
+        WHERE o.buyer_id = ? ORDER BY o.id DESC
+    """, (user_id,)).fetchall()
+
+    collections = conn.execute("""
+        SELECT c.*, l.item_name, l.category, l.quantity,
+               seller.name AS seller_name, buyer.name AS buyer_name,
+               o.offer_price
+        FROM marketplace_collections c
+        JOIN marketplace_listings l ON l.id = c.listing_id
+        JOIN users seller ON seller.id = c.seller_id
+        JOIN users buyer ON buyer.id = c.buyer_id
+        JOIN marketplace_offers o ON o.id = c.offer_id
+        WHERE c.seller_id = ? OR c.buyer_id = ?
+        ORDER BY c.id DESC
+    """, (user_id, user_id)).fetchall()
     conn.close()
-    return render_template("marketplace.html", listings=listings, error=error,
-                           listed=request.args.get("listed") == "1")
+
+    return render_template(
+        "marketplace.html",
+        listings=listings,
+        my_listings=my_listings,
+        offers_by_listing=offers_by_listing,
+        my_offers=my_offers,
+        collections=collections,
+        user_name=session.get("user_name", "User"),
+        role=role
+    )
+
+
+@app.route("/pickup")
+@login_required
+def pickup():
+    return redirect(url_for("marketplace") + "#collections")
+
+
+@app.route("/pickup/status")
+@login_required
+def pickup_status():
+    return redirect(url_for("marketplace") + "#collections")
 
 
 @app.route("/waste-guide")
@@ -172,7 +441,7 @@ def waste_guide():
 
 @app.route("/eco-impact")
 def eco_impact():
-    conn = sqlite3.connect("database.db")
+    conn = get_db()
     total_pickups = conn.execute("SELECT COUNT(*) FROM pickup_requests").fetchone()[0]
     completed_pickups = conn.execute(
         "SELECT COUNT(*) FROM pickup_requests WHERE status IN ('Picked Up', 'Completed')"
@@ -199,18 +468,19 @@ def recycling_centers():
 @app.route("/report-problem", methods=["GET", "POST"])
 def report_problem():
     if request.method == "POST":
-        location = request.form["location"].strip()
-        problem_type = request.form["problem_type"]
-        description = request.form["description"].strip()
+        location = request.form.get("location", "").strip()
+        problem_type = request.form.get("problem_type", "").strip()
+        description = request.form.get("description", "").strip()
+        if not all([location, problem_type, description]):
+            return render_template("report_problem.html", submitted=False, error="Please complete all fields.")
 
-        conn = sqlite3.connect("database.db")
+        conn = get_db()
         conn.execute("""
             INSERT INTO waste_reports (location, problem_type, description)
             VALUES (?, ?, ?)
         """, (location, problem_type, description))
         conn.commit()
         conn.close()
-
         return render_template("report_problem.html", submitted=True)
 
     return render_template("report_problem.html", submitted=False)
@@ -221,14 +491,12 @@ def waste_reports():
     if not session.get("is_admin"):
         return redirect("/admin-login")
 
-    conn = sqlite3.connect("database.db")
+    conn = get_db()
     reports = conn.execute("""
         SELECT id, location, problem_type, description, status
-        FROM waste_reports
-        ORDER BY id DESC
+        FROM waste_reports ORDER BY id DESC
     """).fetchall()
     conn.close()
-
     return render_template("waste_reports.html", reports=reports)
 
 
@@ -236,21 +504,13 @@ def waste_reports():
 def update_waste_report(report_id):
     if not session.get("is_admin"):
         return redirect("/admin-login")
-
-    allowed_statuses = {"Submitted", "In Progress", "Resolved"}
     status = request.form.get("status", "Submitted")
-
-    if status not in allowed_statuses:
+    if status not in {"Submitted", "In Progress", "Resolved"}:
         return "Invalid report status.", 400
-
-    conn = sqlite3.connect("database.db")
-    conn.execute(
-        "UPDATE waste_reports SET status = ? WHERE id = ?",
-        (status, report_id)
-    )
+    conn = get_db()
+    conn.execute("UPDATE waste_reports SET status = ? WHERE id = ?", (status, report_id))
     conn.commit()
     conn.close()
-
     return redirect("/waste-reports")
 
 
@@ -271,26 +531,28 @@ def admin_login():
 def admin_dashboard():
     if not session.get("is_admin"):
         return redirect("/admin-login")
-
-    conn = sqlite3.connect("database.db")
+    conn = get_db()
     total_users = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-    total_pickups = conn.execute("SELECT COUNT(*) FROM pickup_requests").fetchone()[0]
+    total_pickups = conn.execute("SELECT COUNT(*) FROM marketplace_collections").fetchone()[0]
     total_reports = conn.execute("SELECT COUNT(*) FROM waste_reports").fetchone()[0]
     pending_pickups = conn.execute(
-        "SELECT COUNT(*) FROM pickup_requests WHERE status = 'Pending'"
+        "SELECT COUNT(*) FROM marketplace_collections WHERE status = 'Arrange Collection'"
     ).fetchone()[0]
     open_reports = conn.execute(
         "SELECT COUNT(*) FROM waste_reports WHERE status != 'Resolved'"
     ).fetchone()[0]
+    total_listings = conn.execute("SELECT COUNT(*) FROM marketplace_listings").fetchone()[0]
+    total_offers = conn.execute("SELECT COUNT(*) FROM marketplace_offers").fetchone()[0]
     conn.close()
-
     return render_template(
         "admin_dashboard.html",
         total_users=total_users,
         total_pickups=total_pickups,
         total_reports=total_reports,
         pending_pickups=pending_pickups,
-        open_reports=open_reports
+        open_reports=open_reports,
+        total_listings=total_listings,
+        total_offers=total_offers
     )
 
 
@@ -303,10 +565,14 @@ def admin_logout():
 @app.route("/classify", methods=["GET", "POST"])
 def classify():
     if request.method == "POST":
-        image = request.files["waste_image"]
-        image.save("uploads/" + image.filename)
-        image_url = "/uploads/" + image.filename
-
+        image = request.files.get("waste_image")
+        if not image or not image.filename:
+            flash("Please choose an image first.")
+            return redirect(url_for("classify"))
+        from werkzeug.utils import secure_filename
+        filename = secure_filename(image.filename)
+        image.save("uploads/" + filename)
+        image_url = "/uploads/" + filename
         return render_template(
             "result.html",
             image_url=image_url,
@@ -314,7 +580,6 @@ def classify():
             advice="Put plastic waste in the dry-waste/recycling bin.",
             message="This is a demonstration result. The real AI model will classify the image later."
         )
-
     return render_template("classify.html")
 
 
@@ -323,63 +588,17 @@ def uploaded_file(filename):
     return send_from_directory("uploads", filename)
 
 
-@app.route("/pickup", methods=["GET", "POST"])
-def pickup():
-    if request.method == "POST":
-        address = request.form["address"]
-        waste_type = request.form["waste_type"]
-        pickup_date = request.form["pickup_date"]
-        details = request.form.get("details", "")
-
-        conn = sqlite3.connect("database.db")
-        conn.execute("""
-            INSERT INTO pickup_requests
-                (address, waste_type, pickup_date, details, status)
-            VALUES (?, ?, ?, ?, ?)
-        """, (address, waste_type, pickup_date, details, "Pending"))
-        conn.commit()
-        conn.close()
-
-        return "Pickup request submitted successfully! 🚛"
-
-    return render_template("pickup.html")
-
-
-@app.route("/pickup/status")
-def pickup_status():
-    if not session.get("is_admin"):
-        return redirect("/admin-login")
-
-    conn = sqlite3.connect("database.db")
-    requests = conn.execute("""
-        SELECT id, address, waste_type, pickup_date, details, status
-        FROM pickup_requests
-        ORDER BY id DESC
-    """).fetchall()
-    conn.close()
-
-    return render_template("pickup_status.html", requests=requests)
-
-
 @app.route("/update_pickup_status/<int:request_id>", methods=["POST"])
 def update_pickup_status(request_id):
     if not session.get("is_admin"):
         return redirect("/admin-login")
-
-    allowed_statuses = {"Pending", "Assigned", "Picked Up", "Completed"}
     status = request.form.get("status", "Pending")
-
-    if status not in allowed_statuses:
+    if status not in {"Pending", "Assigned", "Picked Up", "Completed"}:
         return "Invalid pickup status.", 400
-
-    conn = sqlite3.connect("database.db")
-    conn.execute(
-        "UPDATE pickup_requests SET status = ? WHERE id = ?",
-        (status, request_id)
-    )
+    conn = get_db()
+    conn.execute("UPDATE pickup_requests SET status = ? WHERE id = ?", (status, request_id))
     conn.commit()
     conn.close()
-
     return redirect("/pickup/status")
 
 
