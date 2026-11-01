@@ -581,23 +581,65 @@ def admin_logout():
 
 
 @app.route("/classify", methods=["GET", "POST"])
+@login_required
 def classify():
+    # These are illustrative demo rates, not live market prices.
+    sample_rates = {
+        "Plastic": 10.0,
+        "Paper": 8.0,
+        "Cardboard": 12.0,
+        "Metal": 25.0,
+        "Glass": 2.0
+    }
+
     if request.method == "POST":
         image = request.files.get("waste_image")
-        if not image or not image.filename:
-            flash("Please choose an image first.")
+        material = request.form.get("material", "").strip()
+        quantity_text = request.form.get("quantity", "").strip()
+
+        if not image or not image.filename or not image.mimetype.startswith("image/"):
+            flash("Please choose a valid image file.")
             return redirect(url_for("classify"))
+
+        if material not in sample_rates:
+            flash("Please select a waste material.")
+            return redirect(url_for("classify"))
+
+        try:
+            quantity = float(quantity_text)
+            if quantity <= 0 or quantity > 100000:
+                raise ValueError
+        except (TypeError, ValueError):
+            flash("Enter a quantity greater than 0 kg.")
+            return redirect(url_for("classify"))
+
         from werkzeug.utils import secure_filename
+        import os
+        os.makedirs("uploads", exist_ok=True)
         filename = secure_filename(image.filename)
-        image.save("uploads/" + filename)
-        image_url = "/uploads/" + filename
+        image.save(os.path.join("uploads", filename))
+
+        rate = sample_rates[material]
+        estimated_value = quantity * rate
+        advice_by_material = {
+            "Plastic": "Keep clean plastic separate and check whether the local recycler accepts its type.",
+            "Paper": "Keep paper dry and separate it from food-contaminated waste.",
+            "Cardboard": "Flatten clean cardboard and keep it dry for recycling.",
+            "Metal": "Separate metal items and check the recycler's accepted materials.",
+            "Glass": "Keep glass separate and handle it carefully when preparing it for collection."
+        }
+
         return render_template(
             "result.html",
-            image_url=image_url,
-            category="Plastic Waste",
-            advice="Put plastic waste in the dry-waste/recycling bin.",
-            message="This is a demonstration result. The real AI model will classify the image later."
+            image_url=url_for("uploaded_file", filename=filename),
+            category=material + " Waste",
+            advice=advice_by_material[material],
+            quantity=quantity,
+            rate=rate,
+            estimated_value=estimated_value,
+            message="Demo mode: the uploaded image is displayed, but it is not analysed by an AI model yet. Please confirm the material you selected. The rate is an illustrative sample, not a live market price."
         )
+
     return render_template("classify.html")
 
 
