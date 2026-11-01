@@ -60,7 +60,9 @@
         <a href="#sell">List Material</a>
         <a href="#my-listings">My Listings & Offers</a>
         {% endif %}
+        {% if role in ['recycler', 'both'] %}
         <a href="#my-offers">My Offers</a>
+        {% endif %}
         <a href="#collections">Collections</a>
     </nav>
 
@@ -78,7 +80,7 @@
             <p><strong>Area:</strong> {{ listing.location }}</p>
             <p class="price">{% if listing.expected_price == 0 %}Free / Open to offers{% else %}₹{{ "%.2f"|format(listing.expected_price) }}{% endif %}</p>
 
-            {% if listing.seller_id != current_user_id %}
+            {% if listing.seller_id != current_user_id and role in ['recycler', 'both'] %}
             <div class="offer-box">
               <strong>Interested in this material?</strong>
               <form method="POST" class="offer-form">
@@ -91,6 +93,8 @@
             </div>
             {% elif listing.seller_id == current_user_id %}
               <p class="muted">This is your listing. See buyer offers under “My Listings & Offers”.</p>
+            {% elif role == 'seller' %}
+              <p class="muted">You are viewing this listing. Seller accounts list materials and receive offers; recycler/buyer accounts make purchase offers.</p>
             {% endif %}
           </article>
           {% endfor %}
@@ -158,6 +162,7 @@
     </section>
     {% endif %}
 
+    {% if role in ['recycler', 'both'] %}
     <section id="my-offers">
       <h2 class="section-title">🛒 Offers I Have Sent</h2>
       {% if my_offers %}
@@ -175,6 +180,7 @@
       <div class="empty">You have not sent any buyer offers yet.</div>
       {% endif %}
     </section>
+    {% endif %}
 
     <section id="collections">
       <h2 class="section-title">🚚 Collection Management</h2>
