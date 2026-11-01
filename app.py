@@ -128,6 +128,16 @@ def init_db():
         )
     """)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS recycling_centres (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            address TEXT NOT NULL,
+            materials TEXT NOT NULL,
+            contact TEXT DEFAULT ''
+        )
+    """)
+
     conn.commit()
     conn.close()
 
