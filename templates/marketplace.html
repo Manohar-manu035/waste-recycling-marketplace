@@ -44,7 +44,7 @@
 <main class="market-wrap">
     <section class="market-hero">
         <h1>Recycling Marketplace</h1>
-        <p>Connect recyclable material sellers with recyclers. List materials, compare buyer offers and arrange collection in one place.</p>
+        {% if role == 'seller' %}<p>Seller workspace: publish your recyclable materials, review offers from buyers, and coordinate collections for the materials you sell.</p>{% elif role == 'recycler' %}<p>Buyer workspace: browse sellers' materials, send purchase offers, track your offers, and coordinate collections for accepted purchases.</p>{% else %}<p>Combined workspace: list your own materials and purchase materials from other sellers using separate seller and buyer sections.</p>{% endif %}
         <p class="muted" style="margin-top:10px">Welcome, {{ user_name }} · Account type: {{ role|title }}</p>
     </section>
 
@@ -55,13 +55,13 @@
     {% endwith %}
 
     <nav class="market-nav">
-        <a href="#browse">Browse Materials</a>
+        <a href="#browse">{% if role == 'seller' %}View Other Listings{% else %}Browse Materials to Buy{% endif %}</a>
         {% if role in ['seller', 'both'] %}
         <a href="#sell">List Material</a>
-        <a href="#my-listings">My Listings & Offers</a>
+        <a href="#my-listings">My Listings & Buyer Offers</a>
         {% endif %}
         {% if role in ['recycler', 'both'] %}
-        <a href="#my-offers">My Offers</a>
+        <a href="#my-offers">My Purchase Offers</a>
         {% endif %}
         <a href="#collections">Collections</a>
     </nav>
@@ -183,8 +183,8 @@
     {% endif %}
 
     <section id="collections">
-      <h2 class="section-title">🚚 Collection Management</h2>
-      <p class="muted" style="margin-bottom:16px">Once a seller accepts an offer, the buyer and seller arrange the collection here. This replaces the separate general pickup workflow.</p>
+      <h2 class="section-title">{% if role == 'seller' %}🚚 Collections for Materials I Sell{% elif role == 'recycler' %}🚚 Collections for Materials I Buy{% else %}🚚 My Marketplace Collections{% endif %}</h2>
+      <p class="muted" style="margin-bottom:16px">{% if role == 'seller' %}Coordinate collection dates and locations with buyers whose offers you accepted.{% elif role == 'recycler' %}Coordinate collection dates and locations with sellers who accepted your offers.{% else %}Manage collections for materials you sell and materials you buy.{% endif %}</p>
       {% if collections %}
       <div class="activity-grid">
         {% for collection in collections %}
