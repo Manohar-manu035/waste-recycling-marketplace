@@ -193,6 +193,23 @@ def logout():
     return redirect(url_for("home"))
 
 
+@app.route("/update-role", methods=["POST"])
+@login_required
+def update_role():
+    new_role = request.form.get("role", "")
+    if new_role not in {"seller", "recycler", "both"}:
+        flash("Please choose a valid account type.")
+        return redirect(url_for("dashboard"))
+
+    conn = get_db()
+    conn.execute("UPDATE users SET role = ? WHERE id = ?", (new_role, session["user_id"]))
+    conn.commit()
+    conn.close()
+    session["user_role"] = new_role
+    flash("Account type updated. Your dashboard now shows the correct features.")
+    return redirect(url_for("dashboard"))
+
+
 @app.route("/dashboard")
 @login_required
 def dashboard():
