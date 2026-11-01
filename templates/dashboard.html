@@ -17,11 +17,22 @@
 <nav class="navbar"><div class="logo">♻️ EcoSmart</div><div class="nav-links"><a href="/">Home</a><a href="/marketplace">Marketplace</a><a href="/logout">Sign Out</a></div></nav>
 <section class="dashboard-intro">
 <h1>Welcome, {{ user_name }} 🌱</h1>
-<p>Choose what you want to do. Sell recyclable materials, buy materials for recycling, or find local waste services.</p>
+{% if role == 'recycler' %}
+<p>Browse recyclable materials, send purchase offers and manage your collections.</p>
+{% elif role == 'seller' %}
+<p>List your recyclable materials, manage buyer offers, and browse or purchase materials from others.</p>
+{% else %}
+<p>Buy and sell recyclable materials, manage offers and arrange collections in one place.</p>
+{% endif %}
 </section>
 <section class="dashboard-grid">
-<article class="card"><div class="icon">♻️</div><h3>Recycling Marketplace</h3><p>List recyclable materials, browse materials from others and send or compare buyer offers.</p><a href="/marketplace" class="primary-btn">Open Marketplace</a></article>
-<article class="card"><div class="icon">🚚</div><h3>My Collections</h3><p>Arrange collection after an offer is accepted and track the transaction in the marketplace.</p><a href="/marketplace#collections" class="primary-btn">Manage Collections</a></article>
+{% if role == 'recycler' %}
+<article class="card"><div class="icon">♻️</div><h3>Recycler Marketplace</h3><p>Browse available materials, send offers to sellers, view your offers and manage accepted collections.</p><a href="/marketplace" class="primary-btn">Open Marketplace</a></article>
+{% elif role == 'seller' %}
+<article class="card"><div class="icon">📦</div><h3>Seller Marketplace</h3><p>List materials, review buyer offers, and browse or make offers on other materials.</p><a href="/marketplace" class="primary-btn">Open Marketplace</a></article>
+{% else %}
+<article class="card"><div class="icon">♻️</div><h3>Recycling Marketplace</h3><p>Buy and sell recyclable materials, compare offers and manage collections.</p><a href="/marketplace" class="primary-btn">Open Marketplace</a></article>
+{% endif %}
 <article class="card"><div class="icon">🤖</div><h3>AI Waste Classification</h3><p>Upload a waste image to see its predicted category and disposal guidance.</p><a href="/classify" class="primary-btn">Classify Waste</a></article>
 <article class="card"><div class="icon">📍</div><h3>Recycling Centres</h3><p>Find recycling centres and collection points near an area.</p><a href="/recycling-centers" class="primary-btn">Find Centres</a></article>
 <article class="card"><div class="icon">🚨</div><h3>Report Waste Problems</h3><p>Report overflowing bins, illegal dumping or uncollected waste in your area.</p><a href="/report-problem" class="primary-btn">Report a Problem</a></article>
