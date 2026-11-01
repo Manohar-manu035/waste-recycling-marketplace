@@ -1,43 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - EcoSmart</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <style>
-        .admin-wrap { max-width: 1150px; margin: 35px auto; padding: 20px; }
-        .admin-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 18px; margin: 25px 0; }
-        .admin-stat { background: white; padding: 22px; border-radius: 12px; box-shadow: 0 3px 12px rgba(0,0,0,.08); }
-        .admin-stat h3 { margin: 0 0 10px; }
-        .admin-number { font-size: 30px; font-weight: bold; }
-        .admin-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
-        .admin-actions a { text-decoration: none; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - EcoSmart</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.admin-wrap{max-width:1150px;margin:35px auto;padding:20px}.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:25px 0}
+.admin-stat{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,.08)}.admin-stat h3{margin:0 0 10px}.admin-number{font-size:30px;font-weight:bold;color:#176b45}
+.admin-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:25px}
+</style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="logo">♻️ EcoSmart Admin</div>
-        <div class="nav-links"><a href="/admin-logout">Logout</a></div>
-    </nav>
-    <main class="admin-wrap">
-        <h2>Administrator Dashboard</h2>
-        <p>Monitor users, pickup requests and reported waste problems.</p>
-
-        <div class="admin-grid">
-            <section class="admin-stat"><h3>Registered Users</h3><div class="admin-number">{{ total_users }}</div></section>
-            <section class="admin-stat"><h3>Total Pickup Requests</h3><div class="admin-number">{{ total_pickups }}</div></section>
-            <section class="admin-stat"><h3>Pending Pickups</h3><div class="admin-number">{{ pending_pickups }}</div></section>
-            <section class="admin-stat"><h3>Total Waste Reports</h3><div class="admin-number">{{ total_reports }}</div></section>
-            <section class="admin-stat"><h3>Unresolved Reports</h3><div class="admin-number">{{ open_reports }}</div></section>
-        </div>
-
-        <h3>Manage EcoSmart</h3>
-        <div class="admin-actions">
-            <a href="/pickup/status" class="primary-btn">Manage Pickup Requests</a>
-            <a href="/waste-reports" class="primary-btn">Manage Waste Reports</a>
-            <a href="/dashboard" class="primary-btn">Open User Dashboard</a>
-        </div>
-    </main>
+<nav class="navbar"><div class="logo">♻️ EcoSmart Admin</div><div class="nav-links"><a href="/admin-logout">Logout</a></div></nav>
+<main class="admin-wrap">
+<h2>Administrator Dashboard</h2>
+<p>Monitor marketplace activity, collection arrangements and reported waste problems.</p>
+<div class="admin-grid">
+<section class="admin-stat"><h3>Registered Users</h3><div class="admin-number">{{ total_users }}</div></section>
+<section class="admin-stat"><h3>Material Listings</h3><div class="admin-number">{{ total_listings }}</div></section>
+<section class="admin-stat"><h3>Buyer Offers</h3><div class="admin-number">{{ total_offers }}</div></section>
+<section class="admin-stat"><h3>Collections</h3><div class="admin-number">{{ total_pickups }}</div></section>
+<section class="admin-stat"><h3>Awaiting Arrangement</h3><div class="admin-number">{{ pending_pickups }}</div></section>
+<section class="admin-stat"><h3>Waste Reports</h3><div class="admin-number">{{ total_reports }}</div></section>
+<section class="admin-stat"><h3>Unresolved Reports</h3><div class="admin-number">{{ open_reports }}</div></section>
+</div>
+<h3>Manage EcoSmart</h3>
+<div class="admin-actions">
+<a href="/waste-reports" class="primary-btn">Manage Waste Reports</a>
+<a href="/marketplace" class="primary-btn">Open Marketplace</a>
+<a href="/dashboard" class="primary-btn">Open User Dashboard</a>
+</div>
+</main>
 </body>
 </html>
