@@ -460,9 +460,9 @@ def waste_guide():
 @app.route("/eco-impact")
 def eco_impact():
     conn = get_db()
-    total_pickups = conn.execute("SELECT COUNT(*) FROM pickup_requests").fetchone()[0]
+    total_pickups = conn.execute("SELECT COUNT(*) FROM marketplace_collections").fetchone()[0]
     completed_pickups = conn.execute(
-        "SELECT COUNT(*) FROM pickup_requests WHERE status IN ('Picked Up', 'Completed')"
+        "SELECT COUNT(*) FROM marketplace_collections WHERE status = 'Completed'"
     ).fetchone()[0]
     total_reports = conn.execute("SELECT COUNT(*) FROM waste_reports").fetchone()[0]
     resolved_reports = conn.execute(
