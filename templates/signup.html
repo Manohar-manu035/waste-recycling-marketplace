@@ -1,46 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up - EcoSmart</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account | EcoSmart</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.auth-wrap{max-width:480px;margin:55px auto;padding:20px}.auth-card{background:#fff;padding:30px;border-radius:16px;box-shadow:0 5px 22px rgba(0,0,0,.08)}
+.auth-card h2{color:#176b45;margin-bottom:10px}.auth-card p{color:#60756a;line-height:1.5}.auth-card label{display:block;font-weight:600;margin:15px 0 6px}
+.auth-card input,.auth-card select{width:100%;padding:13px;border:1px solid #cbd5d1;border-radius:8px;font:inherit}
+.auth-card button{margin-top:20px;border:0;cursor:pointer}.error{background:#fff0ed;color:#9b3325;padding:11px;border-radius:8px;margin:12px 0}
+</style>
 </head>
-
 <body>
-
-    <section class="features">
-
-        <h2>Create Your Account 🌱</h2>
-
-        <div class="card" style="max-width: 450px; margin: auto;">
-
-            <form method="POST">
-
-                <input type="text" name="name" placeholder="Full Name"
-                       required style="width:100%; padding:14px; margin:10px 0;">
-
-                <input type="email" name="email" placeholder="Email Address"
-                       required style="width:100%; padding:14px; margin:10px 0;">
-
-                <input type="password" name="password" placeholder="Password"
-                       required style="width:100%; padding:14px; margin:10px 0;">
-
-                <button type="submit" class="primary-btn"
-                        style="border:none; cursor:pointer;">
-                    Create Account
-                </button>
-
-            </form>
-
-            <p style="margin-top:20px;">
-                Already have an account?
-                <a href="/signin">Sign In</a>
-            </p>
-
-        </div>
-
-    </section>
-
+<nav class="navbar"><div class="logo">♻️ EcoSmart</div><div class="nav-links"><a href="/">Home</a><a href="/signin">Sign In</a></div></nav>
+<main class="auth-wrap">
+<section class="auth-card">
+<h2>Create Your EcoSmart Account</h2>
+<p>Join the recycling marketplace as a material seller, recycler/buyer, or both.</p>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<form method="POST">
+<label for="name">Full name</label>
+<input id="name" type="text" name="name" maxlength="80" placeholder="Your name" required>
+<label for="email">Email address</label>
+<input id="email" type="email" name="email" maxlength="120" placeholder="you@example.com" required>
+<label for="role">How will you use EcoSmart?</label>
+<select id="role" name="role" required>
+<option value="both">Both – I may sell and buy recyclable materials</option>
+<option value="seller">Seller – I have recyclable materials to list</option>
+<option value="recycler">Recycler / Buyer – I want to purchase materials</option>
+</select>
+<label for="password">Password (minimum 6 characters)</label>
+<input id="password" type="password" name="password" minlength="6" required>
+<button type="submit" class="primary-btn">Create Account</button>
+</form>
+<p style="margin-top:20px">Already registered? <a href="/signin">Sign in</a></p>
+</section>
+</main>
 </body>
 </html>
