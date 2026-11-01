@@ -196,7 +196,7 @@ def logout():
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    return render_template("dashboard.html", user_name=session.get("user_name", "User"))
+    return render_template("dashboard.html", user_name=session.get("user_name", "User"), role=session.get("user_role", "both"))
 
 
 @app.route("/marketplace", methods=["GET", "POST"])
@@ -267,11 +267,6 @@ def marketplace():
                 conn.close()
                 flash("This listing is no longer available for offers.")
                 return redirect(url_for("marketplace"))
-            if role not in {"recycler", "both"}:
-                conn.close()
-                flash("Your account is set up as a seller. Choose a recycler or both role to make offers.")
-                return redirect(url_for("marketplace"))
-
             conn.execute("""
                 INSERT INTO marketplace_offers (listing_id, buyer_id, offer_price, message)
                 VALUES (?, ?, ?, ?)
