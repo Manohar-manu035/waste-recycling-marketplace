@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Classification Result - EcoSmart</title>
+    <title>Waste Value Estimate - EcoSmart</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
@@ -30,7 +30,7 @@
 
     <section class="features">
 
-        <h2>🤖 Waste Classification Result</h2>
+        <h2>♻️ Waste Intelligence & Value Estimate</h2>
 
         <div class="card" style="max-width: 550px; margin: auto;">
 
@@ -47,16 +47,18 @@
             <p style="font-size:20px; margin-top:10px;">
                 {{ category }}
             </p>
-            <h3 style="margin-top:25px;">
-    ♻️ Recommended Action
-</h3>
+            <h3 style="margin-top:25px;">♻️ Recommended Action</h3>
+            <p style="margin-top:10px;">{{ advice }}</p>
 
-<p style="margin-top:10px;">
-    {{ advice }}
-</p>
-            <p style="margin-top:20px;">
-                {{ message }}
+            <h3 style="margin-top:25px;">Estimated Value (Illustrative)</h3>
+            <p>Confirmed material: <strong>{{ category }}</strong></p>
+            <p>Quantity: <strong>{{ "%.2f"|format(quantity) }} kg</strong></p>
+            <p>Sample rate: <strong>₹{{ "%.2f"|format(rate) }} per kg</strong></p>
+            <p style="font-size:24px; font-weight:bold; margin-top:12px;">
+                Estimated total: ₹{{ "%.2f"|format(estimated_value) }}
             </p>
+
+            <p style="margin-top:20px;">{{ message }}</p>
 
             <br>
 
