@@ -1,13 +1,15 @@
 from flask import Flask, render_template, request, redirect, session, url_for, flash, send_from_directory
 import sqlite3
+import os
+import hmac
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.secret_key = "ecosmart-demo-secret-change-before-deployment"
+app.secret_key = os.environ.get("ECOSMART_SECRET_KEY") or os.urandom(32)
 
-ADMIN_EMAIL = "admin@ecosmart.com"
-ADMIN_PASSWORD = "EcoAdmin@123"
+ADMIN_EMAIL = os.environ.get("ECOSMART_ADMIN_EMAIL", "")
+ADMIN_PASSWORD = os.environ.get("ECOSMART_ADMIN_PASSWORD", "")
 DB_NAME = "database.db"
 
 
@@ -548,7 +550,7 @@ def admin_login():
     if request.method == "POST":
         email = request.form.get("email", "").strip()
         password = request.form.get("password", "")
-        if email == ADMIN_EMAIL and password == ADMIN_PASSWORD:
+        if ADMIN_EMAIL and ADMIN_PASSWORD and hmac.compare_digest(email, ADMIN_EMAIL) and hmac.compare_digest(password, ADMIN_PASSWORD):
             session["is_admin"] = True
             return redirect("/admin")
         error = "Invalid administrator email or password."
