@@ -418,7 +418,8 @@ def marketplace():
         my_offers=my_offers,
         collections=collections,
         user_name=session.get("user_name", "User"),
-        role=role
+        role=role,
+        current_user_id=user_id
     )
 
 
