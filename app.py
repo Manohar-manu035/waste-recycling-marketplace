@@ -628,6 +628,24 @@ def admin_offers():
     return render_template("admin_records.html", title="Buyer Offers", subtitle="Monitor offers submitted by recyclers to sellers.", records=[dict(row) for row in rows], columns=[("id", "Offer ID"), ("item_name", "Material"), ("buyer", "Buyer"), ("seller", "Seller"), ("offer_price", "Offer"), ("status", "Status"), ("created_at", "Date")], empty_message="No buyer offers yet.")
 
 
+@app.route("/admin/collections")
+def admin_collections():
+    if not session.get("is_admin"):
+        return redirect(url_for("admin_login"))
+    conn = get_db()
+    rows = conn.execute("""
+        SELECT c.id, l.item_name, seller.name AS seller, buyer.name AS buyer,
+               c.collection_date, c.collection_location, c.status
+        FROM marketplace_collections c
+        JOIN marketplace_listings l ON l.id = c.listing_id
+        JOIN users seller ON seller.id = c.seller_id
+        JOIN users buyer ON buyer.id = c.buyer_id
+        ORDER BY c.id DESC
+    """).fetchall()
+    conn.close()
+    return render_template("admin_records.html", title="Marketplace Collections", subtitle="Track collection arrangements between sellers and recyclers.", records=[dict(row) for row in rows], columns=[("id", "Collection ID"), ("item_name", "Material"), ("seller", "Seller"), ("buyer", "Buyer"), ("collection_date", "Date"), ("collection_location", "Location"), ("status", "Status")], empty_message="No collections have been arranged yet.")
+
+
 @app.route("/admin-logout")
 def admin_logout():
     session.pop("is_admin", None)
