@@ -27,6 +27,21 @@
 {% endif %}
 </section>
 
+<section style="padding:10px 8% 20px">
+<div class="card" style="max-width:620px">
+<h3>Account type</h3>
+<p>Choose the role for this account. Seller-only and buyer-only features will update after saving.</p>
+<form method="POST" action="/update-role" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+<select name="role" required style="padding:11px;border:1px solid #cbd5d1;border-radius:8px;font:inherit;min-width:220px">
+<option value="seller" {% if role == 'seller' %}selected{% endif %}>Seller only</option>
+<option value="recycler" {% if role == 'recycler' %}selected{% endif %}>Recycler / Buyer only</option>
+<option value="both" {% if role == 'both' %}selected{% endif %}>Both seller and buyer</option>
+</select>
+<button type="submit" class="primary-btn" style="border:0;cursor:pointer">Save Account Type</button>
+</form>
+</div>
+</section>
+
 <section class="dashboard-grid">
 {% if role in ['seller', 'both'] %}
 <article class="card"><div class="icon">📦</div><h3>Sell Recyclable Materials</h3><p>Publish your available recyclable materials and set the quantity, area and expected price.</p><a href="/marketplace#sell" class="primary-btn">List Materials</a></article>
