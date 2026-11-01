@@ -56,8 +56,10 @@
 
     <nav class="market-nav">
         <a href="#browse">Browse Materials</a>
+        {% if role in ['seller', 'both'] %}
         <a href="#sell">List Material</a>
         <a href="#my-listings">My Listings & Offers</a>
+        {% endif %}
         <a href="#my-offers">My Offers</a>
         <a href="#collections">Collections</a>
     </nav>
@@ -76,7 +78,7 @@
             <p><strong>Area:</strong> {{ listing.location }}</p>
             <p class="price">{% if listing.expected_price == 0 %}Free / Open to offers{% else %}₹{{ "%.2f"|format(listing.expected_price) }}{% endif %}</p>
 
-            {% if listing.seller_id != current_user_id and role in ['recycler', 'both'] %}
+            {% if listing.seller_id != current_user_id %}
             <div class="offer-box">
               <strong>Interested in this material?</strong>
               <form method="POST" class="offer-form">
@@ -89,8 +91,6 @@
             </div>
             {% elif listing.seller_id == current_user_id %}
               <p class="muted">This is your listing. See buyer offers under “My Listings & Offers”.</p>
-            {% elif role == 'seller' %}
-              <p class="muted">Your account is set to seller. You can browse listings; switch to a recycler/both account to send offers.</p>
             {% endif %}
           </article>
           {% endfor %}
@@ -100,6 +100,7 @@
         {% endif %}
     </section>
 
+    {% if role in ['seller', 'both'] %}
     <section id="sell" class="panel" style="margin-top:30px">
       <h2>＋ List Recyclable Material</h2>
       <p class="muted" style="margin:8px 0 18px">Add the material you want to sell or give for reuse. Buyers can send offers directly to you.</p>
@@ -155,6 +156,7 @@
         <div class="empty">You have not published any materials yet.</div>
       {% endif %}
     </section>
+    {% endif %}
 
     <section id="my-offers">
       <h2 class="section-title">🛒 Offers I Have Sent</h2>
