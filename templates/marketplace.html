@@ -3,67 +3,228 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Recyclable Waste Marketplace - EcoSmart</title>
+<title>Recycling Marketplace | EcoSmart</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 <style>
-.market-wrap{max-width:1100px;margin:35px auto;padding:20px}
-.panel,.listing{background:white;padding:22px;border-radius:13px;box-shadow:0 3px 12px rgba(0,0,0,.07)}
-.market-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
-.market-form label{display:block;font-weight:600;margin-bottom:6px}
-.market-form input,.market-form select,.market-form textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5d1;border-radius:7px}
+.market-wrap{max-width:1180px;margin:32px auto;padding:0 20px 50px}
+.market-hero{background:linear-gradient(120deg,#e0f4e7,#f8fff9);padding:30px;border-radius:18px;margin-bottom:22px}
+.market-hero h1{color:#176b45;margin-bottom:9px}
+.market-nav{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.market-nav a{padding:10px 15px;border-radius:22px;background:#e5f2e9;color:#176b45;text-decoration:none;font-weight:700}
+.panel,.listing,.activity-card{background:#fff;padding:22px;border-radius:14px;box-shadow:0 3px 14px rgba(0,0,0,.07);margin-bottom:20px}
+.market-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.market-form label,.activity-card label{display:block;font-weight:600;margin-bottom:6px}
+.market-form input,.market-form select,.market-form textarea,.activity-card input,.activity-card textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5d1;border-radius:8px;font:inherit}
 .wide{grid-column:1/-1}
-.listings{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:20px}
-.listing h3{margin-top:0;color:#176b45}
-.price{font-size:23px;font-weight:bold;color:#176b45}
-.notice{background:#fff7df;padding:12px;border-radius:8px;margin:15px 0}
-.success{background:#e8f7ec;padding:12px;border-radius:8px;margin:15px 0}
+.listings{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}
+.listing h3,.panel h2,.panel h3{color:#176b45}
+.price{font-size:23px;font-weight:bold;color:#176b45;margin:12px 0}
+.muted{color:#63756b;line-height:1.5}
+.notice{background:#fff7df;padding:12px;border-radius:8px;margin:12px 0}
+.success{background:#e8f7ec;padding:12px;border-radius:8px;margin:12px 0;color:#176b45}
+.pill{display:inline-block;padding:5px 10px;background:#e8f7ec;color:#176b45;border-radius:18px;font-size:13px;font-weight:700}
+.offer-box{background:#f5faf6;padding:14px;border-radius:10px;margin-top:12px}
+.offer-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.offer-form textarea{grid-column:1/-1}
+.small-btn{border:0;border-radius:8px;padding:10px 14px;background:#238b57;color:white;font-weight:700;cursor:pointer}
+.secondary-btn{display:inline-block;border:0;border-radius:8px;padding:10px 14px;background:#e5f2e9;color:#176b45;font-weight:700;text-decoration:none}
+.empty{padding:20px;background:#f5faf6;border-radius:10px;color:#63756b}
+.section-title{margin:32px 0 14px;color:#176b45}
+.activity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px}
+.activity-card p{margin:8px 0}
+@media(max-width:600px){.market-wrap{padding:0 13px 35px}.market-hero{padding:22px}.offer-form{grid-template-columns:1fr}.offer-form textarea{grid-column:auto}.navbar{padding:15px 5%}}
 </style>
 </head>
 <body>
-<nav class="navbar"><div class="logo">♻️ EcoSmart Marketplace</div><div class="nav-links"><a href="/dashboard">Dashboard</a></div></nav>
+<nav class="navbar">
+    <div class="logo">♻️ EcoSmart</div>
+    <div class="nav-links"><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('logout') }}">Sign Out</a></div>
+</nav>
+
 <main class="market-wrap">
-<section class="panel">
-<h2>🛍️ Recyclable Waste Marketplace</h2>
-<p>Give recyclable materials a second life. List what you have and let interested recyclers contact you.</p>
-<div class="notice"><strong>Privacy:</strong> Listings and contact email are visible to visitors. Use a project test email, not your personal email. Enter only an area or locality, never your home address.</div>
-{% if listed %}<div class="success">Your listing has been published!</div>{% endif %}
-{% if error %}<div class="notice">{{ error }}</div>{% endif %}
-</section>
-<section class="panel" style="margin-top:22px">
-<h3>＋ List recyclable material</h3>
-<form method="POST" class="market-form">
-<div><label for="seller_name">Seller / organisation name *</label><input id="seller_name" name="seller_name" maxlength="80" required></div>
-<div><label for="item_name">Material name *</label><input id="item_name" name="item_name" placeholder="e.g. Clean plastic bottles" maxlength="100" required></div>
-<div><label for="category">Category *</label><select id="category" name="category" required><option value="">Choose category</option><option>Plastic</option><option>Paper and cardboard</option><option>Metal</option><option>Glass</option><option>E-waste</option><option>Textiles</option><option>Other</option></select></div>
-<div><label for="quantity">Quantity *</label><input id="quantity" name="quantity" placeholder="e.g. 5 kg or 2 boxes" maxlength="40" required></div>
-<div><label for="expected_price">Expected price (₹) *</label><input id="expected_price" name="expected_price" type="number" min="0" step="0.01" placeholder="Enter 0 if free" required></div>
-<div><label for="location">Area / locality *</label><input id="location" name="location" maxlength="120" placeholder="Area only" required></div>
-<div><label for="contact_email">Project contact email *</label><input id="contact_email" name="contact_email" type="email" maxlength="120" placeholder="Use a demo contact email" required></div>
-<div class="wide"><label for="description">Additional details</label><textarea id="description" name="description" rows="3" maxlength="500" placeholder="Condition, sorting or collection details"></textarea></div>
-<div class="wide"><button type="submit" class="primary-btn" style="border:0;cursor:pointer">Publish Listing</button></div>
-</form>
-</section>
-<section style="margin-top:30px">
-<h3>Available recyclable materials</h3>
-{% if listings %}
-<div class="listings">
-{% for listing in listings %}
-<article class="listing">
-<h3>{{ listing[1] }}</h3>
-<p><strong>Category:</strong> {{ listing[2] }}</p>
-<p><strong>Quantity:</strong> {{ listing[3] }}</p>
-<p class="price">₹{{ "%.2f"|format(listing[4]) }}</p>
-<p><strong>Listed by:</strong> {{ listing[0] }}</p>
-<p><strong>Area:</strong> {{ listing[5] }}</p>
-{% if listing[7] %}<p>{{ listing[7] }}</p>{% endif %}
-<p><strong>Contact:</strong> <a href="mailto:{{ listing[6] }}">{{ listing[6] }}</a></p>
-</article>
-{% endfor %}
-</div>
-{% else %}
-<p>No materials listed yet. Be the first to add one!</p>
-{% endif %}
-</section>
+    <section class="market-hero">
+        <h1>Recycling Marketplace</h1>
+        <p>Connect recyclable material sellers with recyclers. List materials, compare buyer offers and arrange collection in one place.</p>
+        <p class="muted" style="margin-top:10px">Welcome, {{ user_name }} · Account type: {{ role|title }}</p>
+    </section>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}<div class="success">{{ message }}</div>{% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <nav class="market-nav">
+        <a href="#browse">Browse Materials</a>
+        <a href="#sell">List Material</a>
+        <a href="#my-listings">My Listings & Offers</a>
+        <a href="#my-offers">My Offers</a>
+        <a href="#collections">Collections</a>
+    </nav>
+
+    <section id="browse">
+        <h2 class="section-title">♻️ Available Recyclable Materials</h2>
+        {% if listings %}
+        <div class="listings">
+          {% for listing in listings %}
+          <article class="listing">
+            <span class="pill">{{ listing.category }}</span>
+            <h3 style="margin-top:12px">{{ listing.item_name }}</h3>
+            <p class="muted">{{ listing.description or "No extra description provided." }}</p>
+            <p><strong>Quantity:</strong> {{ listing.quantity }}</p>
+            <p><strong>Seller:</strong> {{ listing.seller_display_name or listing.seller_name }}</p>
+            <p><strong>Area:</strong> {{ listing.location }}</p>
+            <p class="price">{% if listing.expected_price == 0 %}Free / Open to offers{% else %}₹{{ "%.2f"|format(listing.expected_price) }}{% endif %}</p>
+
+            {% if listing.seller_id != current_user_id and role in ['recycler', 'both'] %}
+            <div class="offer-box">
+              <strong>Interested in this material?</strong>
+              <form method="POST" class="offer-form">
+                <input type="hidden" name="action" value="make_offer">
+                <input type="hidden" name="listing_id" value="{{ listing.id }}">
+                <div><label>Offer amount (₹)</label><input type="number" name="offer_price" min="0" step="0.01" required placeholder="Your offer"></div>
+                <div><label>Message (optional)</label><input type="text" name="message" maxlength="250" placeholder="Quantity / collection details"></div>
+                <button class="small-btn" type="submit" style="grid-column:1/-1">Send Offer to Seller</button>
+              </form>
+            </div>
+            {% elif listing.seller_id == current_user_id %}
+              <p class="muted">This is your listing. See buyer offers under “My Listings & Offers”.</p>
+            {% elif role == 'seller' %}
+              <p class="muted">Your account is set to seller. You can browse listings; switch to a recycler/both account to send offers.</p>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+          <div class="empty">No materials are available yet. Sellers can publish the first listing below.</div>
+        {% endif %}
+    </section>
+
+    <section id="sell" class="panel" style="margin-top:30px">
+      <h2>＋ List Recyclable Material</h2>
+      <p class="muted" style="margin:8px 0 18px">Add the material you want to sell or give for reuse. Buyers can send offers directly to you.</p>
+      {% if role in ['seller', 'both'] %}
+      <form method="POST" class="market-form">
+        <input type="hidden" name="action" value="create_listing">
+        <div><label for="item_name">Material name *</label><input id="item_name" name="item_name" maxlength="100" placeholder="e.g. Clean cardboard boxes" required></div>
+        <div><label for="category">Material category *</label><select id="category" name="category" required><option value="">Choose category</option><option>Plastic</option><option>Paper and cardboard</option><option>Metal</option><option>Glass</option><option>E-waste</option><option>Textiles</option><option>Other</option></select></div>
+        <div><label for="quantity">Available quantity *</label><input id="quantity" name="quantity" maxlength="40" placeholder="e.g. 20 kg" required></div>
+        <div><label for="expected_price">Expected price (₹)</label><input id="expected_price" name="expected_price" type="number" min="0" step="0.01" value="0" required></div>
+        <div><label for="location">Area / locality *</label><input id="location" name="location" maxlength="120" placeholder="Enter area only, not your home address" required></div>
+        <div class="wide"><label for="description">Material details</label><textarea id="description" name="description" rows="3" maxlength="500" placeholder="Condition, sorting, preferred collection arrangement..."></textarea></div>
+        <div class="wide"><button type="submit" class="primary-btn" style="border:0;cursor:pointer">Publish Material Listing</button></div>
+      </form>
+      {% else %}
+        <div class="notice">Your account is registered as a recycler/buyer. You can browse materials and send offers. A seller or both account can publish listings.</div>
+      {% endif %}
+    </section>
+
+    <section id="my-listings">
+      <h2 class="section-title">📦 My Listings & Buyer Offers</h2>
+      {% if my_listings %}
+        {% for listing in my_listings %}
+        <article class="activity-card">
+          <h3>{{ listing.item_name }} <span class="pill">{{ listing.status }}</span></h3>
+          <p><strong>Category:</strong> {{ listing.category }} · <strong>Quantity:</strong> {{ listing.quantity }}</p>
+          <p><strong>Expected price:</strong> ₹{{ "%.2f"|format(listing.expected_price) }}</p>
+          {% set listing_offers = offers_by_listing[listing.id] %}
+          <div class="offer-box">
+            <strong>Buyer offers ({{ listing_offers|length }})</strong>
+            {% if listing_offers %}
+              {% for offer in listing_offers %}
+              <div style="border-top:1px solid #dce8df;padding-top:12px;margin-top:12px">
+                <p><strong>{{ offer.buyer_name }}</strong> offered <strong>₹{{ "%.2f"|format(offer.offer_price) }}</strong></p>
+                {% if offer.message %}<p class="muted">{{ offer.message }}</p>{% endif %}
+                <p><span class="pill">{{ offer.status }}</span></p>
+                {% if offer.status == 'Pending' and listing.status == 'Available' %}
+                <form method="POST">
+                  <input type="hidden" name="action" value="accept_offer">
+                  <input type="hidden" name="offer_id" value="{{ offer.id }}">
+                  <button class="small-btn" type="submit">Accept This Offer</button>
+                </form>
+                {% endif %}
+              </div>
+              {% endfor %}
+            {% else %}
+              <p class="muted" style="margin-top:8px">No offers yet. Interested recyclers will appear here.</p>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty">You have not published any materials yet.</div>
+      {% endif %}
+    </section>
+
+    <section id="my-offers">
+      <h2 class="section-title">🛒 Offers I Have Sent</h2>
+      {% if my_offers %}
+      <div class="activity-grid">
+        {% for offer in my_offers %}
+        <article class="activity-card">
+          <h3>{{ offer.item_name }}</h3>
+          <p><strong>Seller:</strong> {{ offer.seller_name or "Existing listing owner" }}</p>
+          <p><strong>Your offer:</strong> ₹{{ "%.2f"|format(offer.offer_price) }}</p>
+          <p><strong>Offer status:</strong> <span class="pill">{{ offer.status }}</span></p>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty">You have not sent any buyer offers yet.</div>
+      {% endif %}
+    </section>
+
+    <section id="collections">
+      <h2 class="section-title">🚚 Collection Management</h2>
+      <p class="muted" style="margin-bottom:16px">Once a seller accepts an offer, the buyer and seller arrange the collection here. This replaces the separate general pickup workflow.</p>
+      {% if collections %}
+      <div class="activity-grid">
+        {% for collection in collections %}
+        <article class="activity-card">
+          <h3>{{ collection.item_name }}</h3>
+          <p><strong>Quantity:</strong> {{ collection.quantity }}</p>
+          <p><strong>Agreed offer:</strong> ₹{{ "%.2f"|format(collection.offer_price) }}</p>
+          <p><strong>Seller:</strong> {{ collection.seller_name }} · <strong>Recycler:</strong> {{ collection.buyer_name }}</p>
+          <p><strong>Status:</strong> <span class="pill">{{ collection.status }}</span></p>
+
+          {% if not collection.collection_date or not collection.collection_location %}
+          <form method="POST" style="margin-top:14px">
+            <input type="hidden" name="action" value="schedule_collection">
+            <input type="hidden" name="collection_id" value="{{ collection.id }}">
+            <label>Agreed collection date</label>
+            <input type="date" name="collection_date" required>
+            <label style="margin-top:10px">Agreed collection point / area</label>
+            <input type="text" name="collection_location" maxlength="160" placeholder="Agree a safe public collection point" required>
+            <label style="margin-top:10px">Notes (optional)</label>
+            <textarea name="notes" rows="2" maxlength="300" placeholder="Any agreed collection details"></textarea>
+            <button class="small-btn" type="submit" style="margin-top:10px">Save Collection Arrangement</button>
+          </form>
+          {% else %}
+          <p><strong>Date:</strong> {{ collection.collection_date }}</p>
+          <p><strong>Collection point:</strong> {{ collection.collection_location }}</p>
+          {% if collection.notes %}<p><strong>Notes:</strong> {{ collection.notes }}</p>{% endif %}
+          {% if collection.status == 'Scheduled' %}
+          <form method="POST" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <input type="hidden" name="action" value="update_collection">
+            <input type="hidden" name="collection_id" value="{{ collection.id }}">
+            <button class="small-btn" name="status" value="Collected" type="submit">Mark as Collected</button>
+            <button class="secondary-btn" name="status" value="Completed" type="submit">Complete Transaction</button>
+          </form>
+          {% elif collection.status == 'Collected' %}
+          <form method="POST" style="margin-top:12px">
+            <input type="hidden" name="action" value="update_collection">
+            <input type="hidden" name="collection_id" value="{{ collection.id }}">
+            <button class="small-btn" name="status" value="Completed" type="submit">Confirm Transaction Completed</button>
+          </form>
+          {% endif %}
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty">No collections yet. When a seller accepts a buyer's offer, the collection will appear here.</div>
+      {% endif %}
+    </section>
 </main>
 </body>
 </html>
