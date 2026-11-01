@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>AI Waste Classification - EcoSmart</title>
+    <title>Waste Intelligence & Value Estimator - EcoSmart</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
@@ -30,11 +30,11 @@
 
     <section class="features">
 
-        <h2>🤖 AI Waste Classification</h2>
+        <h2>🤖 Waste Intelligence & Value Estimator</h2>
 
         <p style="margin-bottom: 30px;">
-            Upload a photo of waste and our system will identify
-            its category.
+            Upload a photo, confirm the material, and enter its quantity to see an indicative value estimate.
+            Image-based AI identification is not active in this demo yet.
         </p>
 
 
@@ -42,12 +42,38 @@
 
             <form method="POST" enctype="multipart/form-data">
 
+                <label for="waste_image">Upload waste photo</label>
                 <input
                     type="file"
+                    id="waste_image"
                     name="waste_image"
                     accept="image/*"
                     required
                     style="width:100%; padding:14px; margin:15px 0;"
+                >
+
+                <label for="material">Confirm material type</label>
+                <select id="material" name="material" required
+                        style="width:100%; padding:14px; margin:10px 0 18px;">
+                    <option value="">Choose material</option>
+                    <option value="Plastic">Plastic</option>
+                    <option value="Paper">Paper</option>
+                    <option value="Cardboard">Cardboard</option>
+                    <option value="Metal">Metal</option>
+                    <option value="Glass">Glass</option>
+                </select>
+
+                <label for="quantity">Quantity (kg)</label>
+                <input
+                    type="number"
+                    id="quantity"
+                    name="quantity"
+                    min="0.01"
+                    max="100000"
+                    step="0.01"
+                    required
+                    placeholder="Example: 25"
+                    style="width:100%; padding:14px; margin:10px 0 18px;"
                 >
 
                 <button
@@ -55,10 +81,13 @@
                     class="primary-btn"
                     style="border:none; cursor:pointer;"
                 >
-                    🔍 Classify Waste
+                    ♻️ Estimate Waste Value
                 </button>
 
             </form>
+            <p style="margin-top:18px; font-size:14px;">
+                Sample rates are for demonstration only and may differ from actual recycler prices.
+            </p>
 
         </div>
 
