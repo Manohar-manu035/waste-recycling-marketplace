@@ -629,6 +629,37 @@ def classify():
             "Glass": "Keep glass separate and handle it carefully when preparing it for collection."
         }
 
+        # Find pending offers on this seller's own listings in the selected material.
+        # Offer amounts are total offers, not per-kg prices.
+        conn = get_db()
+        rows = conn.execute("""
+            SELECT l.id AS listing_id, l.item_name, l.category AS listing_category,
+                   l.quantity AS listing_quantity, o.id AS offer_id,
+                   o.offer_price, o.message, o.status, u.name AS buyer_name
+            FROM marketplace_listings l
+            JOIN marketplace_offers o ON o.listing_id = l.id
+            JOIN users u ON u.id = o.buyer_id
+            WHERE l.seller_id = ? AND l.status = 'Available' AND o.status = 'Pending'
+            ORDER BY o.offer_price DESC
+        """, (session["user_id"],)).fetchall()
+        conn.close()
+
+        category_terms = {
+            "Plastic": ("plastic",),
+            "Paper": ("paper",),
+            "Cardboard": ("cardboard",),
+            "Metal": ("metal",),
+            "Glass": ("glass",)
+        }
+        matching_offers = []
+        for row in rows:
+            listing_category = (row["listing_category"] or "").lower()
+            if any(term in listing_category for term in category_terms[material]):
+                matching_offers.append(dict(row))
+
+        matching_offers.sort(key=lambda offer: offer["offer_price"], reverse=True)
+        recommended_offer = matching_offers[0] if matching_offers else None
+
         return render_template(
             "result.html",
             image_url=url_for("uploaded_file", filename=filename),
@@ -637,6 +668,8 @@ def classify():
             quantity=quantity,
             rate=rate,
             estimated_value=estimated_value,
+            matching_offers=matching_offers,
+            recommended_offer=recommended_offer,
             message="Demo mode: the uploaded image is displayed, but it is not analysed by an AI model yet. Please confirm the material you selected. The rate is an illustrative sample, not a live market price."
         )
 
