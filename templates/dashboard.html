@@ -1,126 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Dashboard - EcoSmart</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | EcoSmart</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.dashboard-intro{padding:45px 8% 15px}.dashboard-intro h1{color:#176b45;margin-bottom:10px}.dashboard-intro p{color:#60756a}
+.dashboard-grid{padding:25px 8% 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:20px}
+.dashboard-grid .card{display:flex;flex-direction:column;align-items:flex-start;gap:10px}.dashboard-grid .card p{flex:1}
+.dashboard-grid .primary-btn{margin-top:8px}
+@media(max-width:600px){.dashboard-intro{padding:30px 6% 10px}.dashboard-grid{padding:20px 6% 40px}}
+</style>
 </head>
-
 <body>
-
-    <nav class="navbar">
-
-        <div class="logo">
-            ♻️ EcoSmart
-        </div>
-
-        <div class="nav-links">
-            <a href="/">Home</a>
-            <a href="/dashboard">Dashboard</a>
-            <a href="/signin">Sign Out</a>
-        </div>
-
-    </nav>
-
-
-    <section class="features">
-
-        <h2>Welcome to Your Dashboard 🌱</h2>
-
-        <p style="margin-bottom: 35px;">
-            Manage your waste and contribute to a cleaner environment.
-        </p>
-
-
-        <div class="cards">
-
-            <div class="card">
-                <div class="icon">🤖</div>
-                <h3>AI Waste Classification</h3>
-                <p>
-                    Upload a waste image and identify its category.
-                </p>
-                <br>
-                <a href="/classify" class="primary-btn">Classify Waste</a>
-            </div>
-
-            
-            <div class="card">
-                <div class="icon">📍</div>
-                <h3>Recycling Centers</h3>
-                <p>
-                    Find recycling and waste collection centers.
-                </p>
-                <br>
-                <a href="/recycling-centers" class="primary-btn">View Centers</a>
-            </div>
-
-
-            <div class="card">
-                <div class="icon">🚛</div>
-                <h3>Waste Pickup</h3>
-                <p>
-                    Request a waste pickup from your location.
-                </p>
-                <br>
-                <a href="/pickup" class="primary-btn">Request Pickup</a>
-            </div>
-
-
-            <div class="card">
-                <div class="icon">🚨</div>
-                <h3>Report Waste Problem</h3>
-                <p>
-                    Report overflowing bins or illegal dumping.
-                </p>
-                <br>
-                <a href="/report-problem" class="primary-btn">Report Problem</a>
-            </div>
-
-
-            <div class="card">
-                <div class="icon">🧭</div>
-                <h3>Smart Waste Guide</h3>
-                <p>Search everyday items to learn how to sort, reuse and dispose of them responsibly.</p>
-                <br>
-                <a href="/waste-guide" class="primary-btn">Open Waste Guide</a>
-            </div>
-
-
-            <div class="card">
-                <div class="icon">🌍</div>
-                <h3>Community Eco Impact</h3>
-                <p>See how our community is contributing to cleaner surroundings.</p>
-                <br>
-                <a href="/eco-impact" class="primary-btn">View Eco Impact</a>
-            </div>
-
-            <div class="card">
-                <div class="icon">📋</div>
-                <h3>View Waste Reports</h3>
-                <p>
-                    View the waste problems reported by users.
-                </p>
-                <br>
-                <a href="/waste-reports" class="primary-btn">View Reports</a>
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <footer>
-        <p>
-            © 2026 EcoSmart Waste Management 🌍
-        </p>
-    </footer>
-
+<nav class="navbar"><div class="logo">♻️ EcoSmart</div><div class="nav-links"><a href="/">Home</a><a href="/marketplace">Marketplace</a><a href="/logout">Sign Out</a></div></nav>
+<section class="dashboard-intro">
+<h1>Welcome, {{ user_name }} 🌱</h1>
+<p>Choose what you want to do. Sell recyclable materials, buy materials for recycling, or find local waste services.</p>
+</section>
+<section class="dashboard-grid">
+<article class="card"><div class="icon">♻️</div><h3>Recycling Marketplace</h3><p>List recyclable materials, browse materials from others and send or compare buyer offers.</p><a href="/marketplace" class="primary-btn">Open Marketplace</a></article>
+<article class="card"><div class="icon">🚚</div><h3>My Collections</h3><p>Arrange collection after an offer is accepted and track the transaction in the marketplace.</p><a href="/marketplace#collections" class="primary-btn">Manage Collections</a></article>
+<article class="card"><div class="icon">🤖</div><h3>AI Waste Classification</h3><p>Upload a waste image to see its predicted category and disposal guidance.</p><a href="/classify" class="primary-btn">Classify Waste</a></article>
+<article class="card"><div class="icon">📍</div><h3>Recycling Centres</h3><p>Find recycling centres and collection points near an area.</p><a href="/recycling-centers" class="primary-btn">Find Centres</a></article>
+<article class="card"><div class="icon">🚨</div><h3>Report Waste Problems</h3><p>Report overflowing bins, illegal dumping or uncollected waste in your area.</p><a href="/report-problem" class="primary-btn">Report a Problem</a></article>
+</section>
+<footer><p>© 2026 EcoSmart Waste Recycling Marketplace 🌍</p></footer>
 </body>
-
 </html>
