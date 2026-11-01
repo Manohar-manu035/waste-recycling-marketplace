@@ -584,6 +584,16 @@ def admin_dashboard():
     )
 
 
+@app.route("/admin/users")
+def admin_users():
+    if not session.get("is_admin"):
+        return redirect(url_for("admin_login"))
+    conn = get_db()
+    rows = conn.execute("SELECT id, name, role FROM users ORDER BY id DESC").fetchall()
+    conn.close()
+    return render_template("admin_records.html", title="Registered Users", subtitle="Review EcoSmart accounts and their selected roles.", records=[dict(row) for row in rows], columns=[("id", "User ID"), ("name", "Name"), ("role", "Account Type")], empty_message="No users have registered yet.")
+
+
 @app.route("/admin-logout")
 def admin_logout():
     session.pop("is_admin", None)
