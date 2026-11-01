@@ -19,18 +19,18 @@
 <section class="dashboard-intro">
 <h1>Welcome, {{ user_name }} 🌱</h1>
 {% if role == 'seller' %}
-<p>Your seller dashboard: list recyclable materials, review offers from recyclers, and coordinate collections for materials you sell.</p>
+<p>Your seller workspace: manage your recyclable material listings, review buyer offers, and arrange collections in one place.</p>
 {% elif role == 'recycler' %}
-<p>Your recycler dashboard: find recyclable materials, make purchase offers, and coordinate collections with sellers.</p>
+<p>Your buyer workspace: browse recyclable materials, manage your purchase offers, and arrange collections in one place.</p>
 {% else %}
-<p>Your combined dashboard: list recyclable materials for sale and also buy materials from other sellers. Manage both sides in one place.</p>
+<p>Your combined workspace: manage the materials you sell and buy, including offers and collections, in one marketplace.</p>
 {% endif %}
 </section>
 
 <section style="padding:10px 8% 20px">
 <div class="card" style="max-width:620px">
 <h3>Account type</h3>
-<p>Choose the role for this account. Seller-only and buyer-only features will update after saving.</p>
+<p>Choose the role for this account. The marketplace options will update after saving.</p>
 <form method="POST" action="/update-role" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
 <select name="role" required style="padding:11px;border:1px solid #cbd5d1;border-radius:8px;font:inherit;min-width:220px">
 <option value="seller" {% if role == 'seller' %}selected{% endif %}>Seller only</option>
@@ -43,22 +43,18 @@
 </section>
 
 <section class="dashboard-grid">
-{% if role in ['seller', 'both'] %}
-<article class="card"><div class="icon">📦</div><h3>Sell Recyclable Materials</h3><p>Publish your available recyclable materials and set the quantity, area and expected price.</p><a href="/marketplace#sell" class="primary-btn">List Materials</a></article>
-<article class="card"><div class="icon">📋</div><h3>My Listings & Buyer Offers</h3><p>Review offers sent by recyclers and accept the offer that works for you.</p><a href="/marketplace#my-listings" class="primary-btn">View My Listings</a></article>
+{% if role == 'seller' %}
+<article class="card"><div class="icon">📦</div><h3>Manage My Materials</h3><p>List recyclable materials, review buyer offers, and manage collection arrangements from one workspace.</p><a href="/marketplace" class="primary-btn">Open Seller Marketplace</a></article>
+<article class="card"><div class="icon">🤖</div><h3>AI Waste Intelligence & Value Estimator</h3><p>Check a waste material before listing it and explore its estimated recyclable value.</p><a href="/classify" class="primary-btn">Identify & Estimate Waste</a></article>
+<article class="card"><div class="icon">📍</div><h3>Find Recycling Centres</h3><p>Find recycling centre information and collection points for recyclable materials.</p><a href="/recycling-centers" class="primary-btn">Find Centres</a></article>
+{% elif role == 'recycler' %}
+<article class="card"><div class="icon">🛒</div><h3>Buy & Manage Materials</h3><p>Browse available materials, send and track purchase offers, and arrange collections in one place.</p><a href="/marketplace" class="primary-btn">Open Buyer Marketplace</a></article>
+{% else %}
+<article class="card"><div class="icon">♻️</div><h3>Manage Buying & Selling</h3><p>List your recyclable materials, browse other listings, manage offers, and arrange collections in one marketplace.</p><a href="/marketplace" class="primary-btn">Open Marketplace</a></article>
+<article class="card"><div class="icon">🤖</div><h3>AI Waste Intelligence & Value Estimator</h3><p>Check a waste material before listing it and explore its estimated recyclable value.</p><a href="/classify" class="primary-btn">Identify & Estimate Waste</a></article>
+<article class="card"><div class="icon">📍</div><h3>Find Recycling Centres</h3><p>Find recycling centre information and collection points for recyclable materials.</p><a href="/recycling-centers" class="primary-btn">Find Centres</a></article>
 {% endif %}
-
-{% if role in ['recycler', 'both'] %}
-<article class="card"><div class="icon">🛒</div><h3>Buy Materials for Recycling</h3><p>Browse available materials and send purchase offers to sellers.</p><a href="/marketplace#browse" class="primary-btn">Browse Materials</a></article>
-<article class="card"><div class="icon">🧾</div><h3>My Purchase Offers</h3><p>Check the offers you have sent and see whether sellers have accepted them.</p><a href="/marketplace#my-offers" class="primary-btn">View My Offers</a></article>
-{% endif %}
-
-<article class="card"><div class="icon">🚚</div><h3>Arrange Collection</h3><p>Coordinate a collection date and agreed collection point after a seller accepts an offer.</p><a href="/marketplace#collections" class="primary-btn">Manage Collections</a></article>
-<article class="card"><div class="icon">🤖</div><h3>Identify Waste</h3><p>Upload a waste image to view the current demonstration category and disposal guidance.</p><a href="/classify" class="primary-btn">Identify Waste</a></article>
-<article class="card"><div class="icon">📍</div><h3>Find Recycling Centres</h3><p>View recycling centre information and collection points.</p><a href="/recycling-centers" class="primary-btn">Find Centres</a></article>
 <article class="card"><div class="icon">🚨</div><h3>Report Waste Problems</h3><p>Report overflowing bins, illegal dumping or uncollected waste in your area.</p><a href="/report-problem" class="primary-btn">Report a Problem</a></article>
-<article class="card"><div class="icon">🧭</div><h3>Smart Waste Sorting Guide</h3><p>Search for common waste items and learn how to separate, reuse or recycle them responsibly.</p><a href="/waste-guide" class="primary-btn">Open Waste Guide</a></article>
-<article class="card"><div class="icon">🌍</div><h3>Community Eco Impact</h3><p>See marketplace collection activity and community waste reports recorded by EcoSmart.</p><a href="/eco-impact" class="primary-btn">View Eco Impact</a></article>
 </section>
 
 <footer><p>© 2026 EcoSmart Waste Recycling Marketplace 🌍</p></footer>
