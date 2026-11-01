@@ -594,6 +594,40 @@ def admin_users():
     return render_template("admin_records.html", title="Registered Users", subtitle="Review EcoSmart accounts and their selected roles.", records=[dict(row) for row in rows], columns=[("id", "User ID"), ("name", "Name"), ("role", "Account Type")], empty_message="No users have registered yet.")
 
 
+@app.route("/admin/listings")
+def admin_listings():
+    if not session.get("is_admin"):
+        return redirect(url_for("admin_login"))
+    conn = get_db()
+    rows = conn.execute("""
+        SELECT l.id, l.item_name, l.category, l.quantity, l.expected_price,
+               l.location, l.status, u.name AS seller
+        FROM marketplace_listings l
+        LEFT JOIN users u ON u.id = l.seller_id
+        ORDER BY l.id DESC
+    """).fetchall()
+    conn.close()
+    return render_template("admin_records.html", title="Marketplace Listings", subtitle="Monitor recyclable materials listed by sellers.", records=[dict(row) for row in rows], columns=[("id", "Listing ID"), ("item_name", "Material"), ("category", "Category"), ("quantity", "Quantity"), ("expected_price", "Expected Price"), ("location", "Location"), ("seller", "Seller"), ("status", "Status")], empty_message="No marketplace listings yet.")
+
+
+@app.route("/admin/offers")
+def admin_offers():
+    if not session.get("is_admin"):
+        return redirect(url_for("admin_login"))
+    conn = get_db()
+    rows = conn.execute("""
+        SELECT o.id, l.item_name, buyer.name AS buyer, seller.name AS seller,
+               o.offer_price, o.status, o.created_at
+        FROM marketplace_offers o
+        JOIN marketplace_listings l ON l.id = o.listing_id
+        JOIN users buyer ON buyer.id = o.buyer_id
+        LEFT JOIN users seller ON seller.id = l.seller_id
+        ORDER BY o.id DESC
+    """).fetchall()
+    conn.close()
+    return render_template("admin_records.html", title="Buyer Offers", subtitle="Monitor offers submitted by recyclers to sellers.", records=[dict(row) for row in rows], columns=[("id", "Offer ID"), ("item_name", "Material"), ("buyer", "Buyer"), ("seller", "Seller"), ("offer_price", "Offer"), ("status", "Status"), ("created_at", "Date")], empty_message="No buyer offers yet.")
+
+
 @app.route("/admin-logout")
 def admin_logout():
     session.pop("is_admin", None)
