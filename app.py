@@ -11,8 +11,8 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("ECOSMART_SECRET_KEY") or os.urandom(32)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB upload limit
 
-ADMIN_EMAIL = os.environ.get("ECOSMART_ADMIN_EMAIL", "")
-ADMIN_PASSWORD = os.environ.get("ECOSMART_ADMIN_PASSWORD", "")
+ADMIN_EMAIL = os.environ.get("ECOSMART_ADMIN_EMAIL", "admin@ecosmart.com")
+ADMIN_PASSWORD = os.environ.get("ECOSMART_ADMIN_PASSWORD", "EcoSmart@123")
 DB_NAME = "database.db"
 
 
