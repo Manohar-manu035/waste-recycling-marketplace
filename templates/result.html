@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Waste Value Estimate - EcoSmart</title>
+    <title>Smart Waste Value & Offer Advisor - EcoSmart</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
@@ -30,15 +30,9 @@
 
     <section class="features">
 
-        <h2>♻️ Waste Intelligence & Value Estimate</h2>
+        <h2>♻️ Smart Waste Value & Offer Advisor</h2>
 
         <div class="card" style="max-width: 550px; margin: auto;">
-
-            <img
-                src="{{ image_url }}"
-                alt="Uploaded Waste Image"
-                style="max-width:100%; max-height:350px; border-radius:15px;"
-            >
 
             <h3 style="margin-top:25px;">
                 Waste Category
@@ -63,8 +57,8 @@
             <p style="margin-top:20px;">{{ message }}</p>
 
             <section style="margin-top:28px;text-align:left;border-top:1px solid #dce8df;padding-top:20px;">
-                <h3>🤝 Smart Offer Advisor for Sellers</h3>
-                <p style="margin:10px 0;">EcoSmart checks pending offers on your own available listings in this material category.</p>
+                <h3>🤝 Buyer Offer Comparison</h3>
+                <p style="margin:10px 0;">For sellers, EcoSmart compares pending offers received on your own available listings in this material category.</p>
 
                 {% if matching_offers %}
                     {% if recommended_offer %}
@@ -72,8 +66,9 @@
                         <strong>Suggested offer to review</strong>
                         <p style="margin-top:8px;">Buyer: <strong>{{ recommended_offer.buyer_name }}</strong></p>
                         <p>Offer: <strong>₹{{ "%.2f"|format(recommended_offer.offer_price) }}</strong></p>
+                        {% if recommended_offer.offer_per_kg is not none %}<p>Comparable rate: <strong>₹{{ "%.2f"|format(recommended_offer.offer_per_kg) }} per kg</strong></p>{% else %}<p>Per-kg comparison is unavailable because the listing quantity does not have a recognised weight unit.</p>{% endif %}
                         <p>Listing: {{ recommended_offer.item_name }} ({{ recommended_offer.listing_quantity }})</p>
-                        <p style="margin-top:8px;">This is the highest pending offer found for your matching material listings. Review the buyer's details and collection arrangement before deciding.</p>
+                        <p style="margin-top:8px;">{% if recommended_offer.is_best_comparable %}This is the strongest comparable offer per kg among matching listings. {% else %}A per-kg comparison was not possible, so this is the highest total offer. {% endif %}Review the buyer's details and collection arrangement before deciding.</p>
                     </div>
                     {% endif %}
 
@@ -98,9 +93,8 @@
 
             <br>
 
-            <a href="/classify" class="primary-btn">
-                Classify Another Image
-            </a>
+            <a href="{{ url_for('classify') }}" class="primary-btn">Calculate Another Material</a>
+            <a href="{{ url_for('marketplace') }}" class="primary-btn" style="margin-left:8px">Open Marketplace</a>
 
         </div>
 
@@ -109,7 +103,7 @@
 
     <footer>
         <p>
-            © 2026 EcoSmart Waste Management 🌍
+            © 2026 EcoSmart Waste Recycling Marketplace 🌍
         </p>
     </footer>
 
