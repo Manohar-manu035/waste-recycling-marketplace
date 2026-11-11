@@ -2,11 +2,13 @@ from flask import Flask, render_template, request, redirect, session, url_for, f
 import sqlite3
 import os
 import hmac
+import uuid
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("ECOSMART_SECRET_KEY") or os.urandom(32)
+app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB upload limit
 
 ADMIN_EMAIL = os.environ.get("ECOSMART_ADMIN_EMAIL", "")
 ADMIN_PASSWORD = os.environ.get("ECOSMART_ADMIN_PASSWORD", "")
@@ -657,26 +659,46 @@ def admin_logout():
 @app.route("/classify", methods=["GET", "POST"])
 @login_required
 def classify():
-    # These are illustrative demo rates, not live market prices.
-    sample_rates = {
-        "Plastic": 10.0,
-        "Paper": 8.0,
-        "Cardboard": 12.0,
-        "Metal": 25.0,
-        "Glass": 2.0
+    # Demonstration rates only; these are not live recycler quotations.
+    sample_rates = {"Plastic": 10.0, "Paper": 8.0, "Cardboard": 12.0, "Metal": 25.0, "Glass": 2.0}
+    quality_factors = {"clean_sorted": 1.10, "mixed": 1.00, "needs_cleaning": 0.75}
+    quality_labels = {"clean_sorted": "Clean and sorted", "mixed": "Mixed condition", "needs_cleaning": "Needs cleaning"}
+    advice_by_material = {
+        "Plastic": "Separate plastic by type where possible, keep it dry, and check the recycler's accepted plastics.",
+        "Paper": "Keep paper dry and separate it from food-contaminated material.",
+        "Cardboard": "Flatten clean cardboard and keep it dry to make storage and transport easier.",
+        "Metal": "Separate metal items by type where possible and check whether the recycler accepts them.",
+        "Glass": "Keep glass separate and use a suitable container for safe transport."
     }
 
     if request.method == "POST":
         image = request.files.get("waste_image")
         material = request.form.get("material", "").strip()
+        quality = request.form.get("quality", "mixed").strip()
         quantity_text = request.form.get("quantity", "").strip()
 
-        if not image or not image.filename or not image.mimetype.startswith("image/"):
-            flash("Please choose a valid image file.")
+        if not image or not image.filename:
+            flash("Please choose a waste photo.")
+            return redirect(url_for("classify"))
+
+        from werkzeug.utils import secure_filename
+        extension = os.path.splitext(secure_filename(image.filename))[1].lower()
+        if extension not in {".jpg", ".jpeg", ".png", ".webp"} or not (image.mimetype or "").startswith("image/"):
+            flash("Upload a JPG, JPEG, PNG or WEBP image.")
+            return redirect(url_for("classify"))
+
+        image.stream.seek(0, os.SEEK_END)
+        image_size = image.stream.tell()
+        image.stream.seek(0)
+        if image_size == 0 or image_size > 8 * 1024 * 1024:
+            flash("Choose an image smaller than 8 MB.")
             return redirect(url_for("classify"))
 
         if material not in sample_rates:
-            flash("Please select a waste material.")
+            flash("Please confirm one of the supported waste materials.")
+            return redirect(url_for("classify"))
+        if quality not in quality_factors:
+            flash("Please choose a valid material condition.")
             return redirect(url_for("classify"))
 
         try:
@@ -684,67 +706,60 @@ def classify():
             if quantity <= 0 or quantity > 100000:
                 raise ValueError
         except (TypeError, ValueError):
-            flash("Enter a quantity greater than 0 kg.")
+            flash("Enter a quantity greater than 0 kg and no more than 100,000 kg.")
             return redirect(url_for("classify"))
 
-        from werkzeug.utils import secure_filename
-        import os
         os.makedirs("uploads", exist_ok=True)
-        filename = secure_filename(image.filename)
+        # Generate a random server-side filename instead of trusting the uploaded name.
+        filename = uuid.uuid4().hex + extension
         image.save(os.path.join("uploads", filename))
 
-        rate = sample_rates[material]
-        estimated_value = quantity * rate
-        advice_by_material = {
-            "Plastic": "Keep clean plastic separate and check whether the local recycler accepts its type.",
-            "Paper": "Keep paper dry and separate it from food-contaminated waste.",
-            "Cardboard": "Flatten clean cardboard and keep it dry for recycling.",
-            "Metal": "Separate metal items and check the recycler's accepted materials.",
-            "Glass": "Keep glass separate and handle it carefully when preparing it for collection."
-        }
+        estimated_rate = sample_rates[material] * quality_factors[quality]
+        estimated_value = quantity * estimated_rate
+        estimate_low = estimated_value * 0.80
+        estimate_high = estimated_value * 1.20
 
-        # Find pending offers on this seller's own listings in the selected material.
-        # Offer amounts are total offers, not per-kg prices.
-        conn = get_db()
-        rows = conn.execute("""
-            SELECT l.id AS listing_id, l.item_name, l.category AS listing_category,
-                   l.quantity AS listing_quantity, o.id AS offer_id,
-                   o.offer_price, o.message, o.status, u.name AS buyer_name
-            FROM marketplace_listings l
-            JOIN marketplace_offers o ON o.listing_id = l.id
-            JOIN users u ON u.id = o.buyer_id
-            WHERE l.seller_id = ? AND l.status = 'Available' AND o.status = 'Pending'
-            ORDER BY o.offer_price DESC
-        """, (session["user_id"],)).fetchall()
-        conn.close()
-
-        category_terms = {
-            "Plastic": ("plastic",),
-            "Paper": ("paper",),
-            "Cardboard": ("cardboard",),
-            "Metal": ("metal",),
-            "Glass": ("glass",)
-        }
         matching_offers = []
-        for row in rows:
-            listing_category = (row["listing_category"] or "").lower()
-            if any(term in listing_category for term in category_terms[material]):
-                matching_offers.append(dict(row))
+        recommended_offer = None
+        if session.get("user_role", "both") in {"seller", "both"}:
+            conn = get_db()
+            rows = conn.execute("""
+                SELECT l.id AS listing_id, l.item_name, l.category AS listing_category,
+                       l.quantity AS listing_quantity, o.id AS offer_id,
+                       o.offer_price, o.message, o.status, u.name AS buyer_name
+                FROM marketplace_listings l
+                JOIN marketplace_offers o ON o.listing_id = l.id
+                JOIN users u ON u.id = o.buyer_id
+                WHERE l.seller_id = ? AND l.status = 'Available' AND o.status = 'Pending'
+                ORDER BY o.offer_price DESC
+            """, (session["user_id"],)).fetchall()
+            conn.close()
 
-        matching_offers.sort(key=lambda offer: offer["offer_price"], reverse=True)
-        recommended_offer = matching_offers[0] if matching_offers else None
+            category_terms = {
+                "Plastic": ("plastic",), "Paper": ("paper",), "Cardboard": ("cardboard",),
+                "Metal": ("metal",), "Glass": ("glass",)
+            }
+            for row in rows:
+                listing_category = (row["listing_category"] or "").lower()
+                if any(term in listing_category for term in category_terms[material]):
+                    matching_offers.append(dict(row))
+            matching_offers.sort(key=lambda offer: offer["offer_price"], reverse=True)
+            recommended_offer = matching_offers[0] if matching_offers else None
 
         return render_template(
             "result.html",
             image_url=url_for("uploaded_file", filename=filename),
             category=material + " Waste",
+            quality_label=quality_labels[quality],
             advice=advice_by_material[material],
             quantity=quantity,
-            rate=rate,
+            rate=estimated_rate,
             estimated_value=estimated_value,
+            estimate_low=estimate_low,
+            estimate_high=estimate_high,
             matching_offers=matching_offers,
             recommended_offer=recommended_offer,
-            message="Demo mode: the uploaded image is displayed, but it is not analysed by an AI model yet. Please confirm the material you selected. The rate is an illustrative sample, not a live market price."
+            message="Rule-based demonstration only: the sample rate is adjusted using the condition you selected. The photo is not automatically identified by an AI model, and actual recycler prices may differ."
         )
 
     return render_template("classify.html")
