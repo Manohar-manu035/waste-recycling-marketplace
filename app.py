@@ -661,61 +661,9 @@ def admin_logout():
 @app.route("/smart-advisor")
 @login_required
 def smart_advisor():
-    """Compare pending offers on the current seller's own available listings."""
-    if session.get("user_role", "both") not in {"seller", "both"}:
-        flash("The Smart Offer Advisor is available for seller accounts.")
-        return redirect(url_for("marketplace"))
+    # Keep old bookmarks working, but use the single combined feature page.
+    return redirect(url_for("classify"))
 
-    conn = get_db()
-    rows = conn.execute("""
-        SELECT l.id AS listing_id, l.item_name, l.category, l.quantity,
-               o.id AS offer_id, o.offer_price, o.message, o.created_at,
-               u.name AS buyer_name
-        FROM marketplace_listings l
-        JOIN marketplace_offers o ON o.listing_id = l.id
-        JOIN users u ON u.id = o.buyer_id
-        WHERE l.seller_id = ? AND l.status = 'Available' AND o.status = 'Pending'
-        ORDER BY l.category, o.created_at DESC
-    """, (session["user_id"],)).fetchall()
-    conn.close()
-
-    offers = []
-    for row in rows:
-        item = dict(row)
-        quantity_text = str(item.get("quantity") or "").strip().lower().replace(",", "")
-        match = re.search(r"(\d+(?:\.\d+)?)\s*(kg|kgs|kilograms?|g|grams?|tonnes?|tons?|t)\b", quantity_text)
-        quantity_kg = None
-        if match:
-            amount = float(match.group(1))
-            unit = match.group(2)
-            if amount > 0:
-                if unit in {"g", "gram", "grams"}:
-                    quantity_kg = amount / 1000
-                elif unit in {"tonne", "tonnes", "ton", "tons", "t"}:
-                    quantity_kg = amount * 1000
-                else:
-                    quantity_kg = amount
-        item["quantity_kg"] = quantity_kg
-        item["offer_per_kg"] = (item["offer_price"] / quantity_kg) if quantity_kg else None
-        offers.append(item)
-
-    best_by_category = {}
-    for item in offers:
-        if item["offer_per_kg"] is None:
-            continue
-        key = (item["category"] or "").strip().lower()
-        current = best_by_category.get(key)
-        if current is None or item["offer_per_kg"] > current["offer_per_kg"]:
-            best_by_category[key] = item["offer_id"]
-
-    for item in offers:
-        key = (item["category"] or "").strip().lower()
-        item["is_best_comparable"] = (
-            item["offer_per_kg"] is not None
-            and best_by_category.get(key) == item["offer_id"]
-        )
-
-    return render_template("smart_advisor.html", offers=offers)
 
 @app.route("/classify", methods=["GET", "POST"])
 @login_required
@@ -733,30 +681,12 @@ def classify():
     }
 
     if request.method == "POST":
-        image = request.files.get("waste_image")
         material = request.form.get("material", "").strip()
         quality = request.form.get("quality", "mixed").strip()
         quantity_text = request.form.get("quantity", "").strip()
 
-        if not image or not image.filename:
-            flash("Please choose a waste photo.")
-            return redirect(url_for("classify"))
-
-        from werkzeug.utils import secure_filename
-        extension = os.path.splitext(secure_filename(image.filename))[1].lower()
-        if extension not in {".jpg", ".jpeg", ".png", ".webp"} or not (image.mimetype or "").startswith("image/"):
-            flash("Upload a JPG, JPEG, PNG or WEBP image.")
-            return redirect(url_for("classify"))
-
-        image.stream.seek(0, os.SEEK_END)
-        image_size = image.stream.tell()
-        image.stream.seek(0)
-        if image_size == 0 or image_size > 8 * 1024 * 1024:
-            flash("Choose an image smaller than 8 MB.")
-            return redirect(url_for("classify"))
-
         if material not in sample_rates:
-            flash("Please confirm one of the supported waste materials.")
+            flash("Please choose one of the supported waste materials.")
             return redirect(url_for("classify"))
         if quality not in quality_factors:
             flash("Please choose a valid material condition.")
@@ -769,11 +699,6 @@ def classify():
         except (TypeError, ValueError):
             flash("Enter a quantity greater than 0 kg and no more than 100,000 kg.")
             return redirect(url_for("classify"))
-
-        os.makedirs("uploads", exist_ok=True)
-        # Generate a random server-side filename instead of trusting the uploaded name.
-        filename = uuid.uuid4().hex + extension
-        image.save(os.path.join("uploads", filename))
 
         estimated_rate = sample_rates[material] * quality_factors[quality]
         estimated_value = quantity * estimated_rate
@@ -792,7 +717,7 @@ def classify():
                 JOIN marketplace_offers o ON o.listing_id = l.id
                 JOIN users u ON u.id = o.buyer_id
                 WHERE l.seller_id = ? AND l.status = 'Available' AND o.status = 'Pending'
-                ORDER BY o.offer_price DESC
+                ORDER BY o.created_at DESC
             """, (session["user_id"],)).fetchall()
             conn.close()
 
@@ -803,14 +728,35 @@ def classify():
             for row in rows:
                 listing_category = (row["listing_category"] or "").lower()
                 if any(term in listing_category for term in category_terms[material]):
-                    matching_offers.append(dict(row))
-            matching_offers.sort(key=lambda offer: offer["offer_price"], reverse=True)
-            recommended_offer = matching_offers[0] if matching_offers else None
+                    offer = dict(row)
+                    quantity_text = str(offer.get("listing_quantity") or "").strip().lower().replace(",", "")
+                    match = re.search(r"(\\d+(?:\\.\\d+)?)\\s*(kg|kgs|kilograms?|g|grams?|tonnes?|tons?|t)\\b", quantity_text)
+                    quantity_kg = None
+                    if match:
+                        amount = float(match.group(1))
+                        unit = match.group(2)
+                        if amount > 0:
+                            if unit in {"g", "gram", "grams"}:
+                                quantity_kg = amount / 1000
+                            elif unit in {"tonne", "tonnes", "ton", "tons", "t"}:
+                                quantity_kg = amount * 1000
+                            else:
+                                quantity_kg = amount
+                    offer["offer_per_kg"] = offer["offer_price"] / quantity_kg if quantity_kg else None
+                    matching_offers.append(offer)
+
+            comparable = [offer for offer in matching_offers if offer["offer_per_kg"] is not None]
+            if comparable:
+                recommended_offer = max(comparable, key=lambda offer: offer["offer_per_kg"])
+                recommended_offer["is_best_comparable"] = True
+            elif matching_offers:
+                recommended_offer = max(matching_offers, key=lambda offer: offer["offer_price"])
+                recommended_offer["is_best_comparable"] = False
 
         return render_template(
             "result.html",
-            image_url=url_for("uploaded_file", filename=filename),
             category=material + " Waste",
+            material=material,
             quality_label=quality_labels[quality],
             advice=advice_by_material[material],
             quantity=quantity,
@@ -820,7 +766,7 @@ def classify():
             estimate_high=estimate_high,
             matching_offers=matching_offers,
             recommended_offer=recommended_offer,
-            message="Rule-based demonstration only: the sample rate is adjusted using the condition you selected. The photo is not automatically identified by an AI model, and actual recycler prices may differ."
+            message="This is a rule-based demonstration using sample rates and your selected condition. It is not a live market quotation; actual recycler prices may differ."
         )
 
     return render_template("classify.html")
