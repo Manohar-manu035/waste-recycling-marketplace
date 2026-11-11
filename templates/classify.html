@@ -33,8 +33,7 @@
         <h2>🤖 Waste Intelligence & Value Estimator</h2>
 
         <p style="margin-bottom: 30px;">
-            Upload a photo, confirm the material, and enter its quantity to see an indicative value estimate.
-            Image-based AI identification is not active in this demo yet.
+            Upload a photo, confirm the material and its condition, and enter its weight for an indicative value range. The photo is stored for display; automatic AI image recognition is not connected yet.
         </p>
 
 
@@ -61,6 +60,13 @@
                     <option value="Cardboard">Cardboard</option>
                     <option value="Metal">Metal</option>
                     <option value="Glass">Glass</option>
+                </select>
+
+                <label for="quality">Material condition</label>
+                <select id="quality" name="quality" required style="width:100%; padding:14px; margin:10px 0 18px;">
+                    <option value="clean_sorted">Clean and sorted</option>
+                    <option value="mixed" selected>Mixed condition</option>
+                    <option value="needs_cleaning">Needs cleaning</option>
                 </select>
 
                 <label for="quantity">Quantity (kg)</label>
