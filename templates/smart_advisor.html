@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Offer Advisor | EcoSmart</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.advisor-wrap{max-width:1050px;margin:32px auto;padding:0 18px 48px}
+.hero,.offer-card,.empty{background:#fff;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 3px 14px rgba(0,0,0,.06)}
+.hero{background:#eaf7ee}.hero h1,.offer-card h3{color:#176b45}
+.offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.pill{display:inline-block;padding:5px 10px;border-radius:18px;background:#e8f7ec;color:#176b45;font-size:13px;font-weight:700}
+.best{background:#e8f7ec;border:1px solid #8ac9a0}
+.muted{color:#63756b;line-height:1.5}
+.price{font-size:21px;font-weight:700;color:#176b45}
+</style>
+</head>
+<body>
+<nav class="navbar"><div class="logo">♻️ EcoSmart</div><div class="nav-links"><a href="{{ url_for('marketplace') }}">Marketplace</a><a href="{{ url_for('dashboard') }}">Dashboard</a></div></nav>
+<main class="advisor-wrap">
+<section class="hero">
+<h1>🤝 Smart Offer Advisor</h1>
+<p>Compare pending offers received on your own available listings. Where the listing quantity clearly includes kg, grams or tonnes, EcoSmart calculates the offer value per kg and highlights the strongest comparable offer in each material category.</p>
+<p class="muted">This is a comparison aid, not an automatic acceptance. Check buyer details, material condition, collection timing and any transport costs before deciding.</p>
+</section>
+{% if offers %}
+<div class="offer-grid">
+{% for offer in offers %}
+<article class="offer-card {% if offer.is_best_comparable %}best{% endif %}">
+{% if offer.is_best_comparable %}<span class="pill">Best comparable rate in category</span>{% endif %}
+<h3 style="margin:10px 0">{{ offer.item_name }}</h3>
+<p><strong>Material:</strong> {{ offer.category }}</p>
+<p><strong>Quantity:</strong> {{ offer.quantity }}</p>
+<p><strong>Buyer:</strong> {{ offer.buyer_name }}</p>
+<p class="price">Total offer: ₹{{ "%.2f"|format(offer.offer_price) }}</p>
+{% if offer.offer_per_kg is not none %}
+<p><strong>Comparable rate:</strong> ₹{{ "%.2f"|format(offer.offer_per_kg) }} per kg</p>
+{% else %}
+<p class="muted">Per-kg comparison unavailable: enter listing quantity with a clear unit such as “20 kg”.</p>
+{% endif %}
+{% if offer.message %}<p class="muted">Buyer message: {{ offer.message }}</p>{% endif %}
+<p class="muted">Offer received: {{ offer.created_at }}</p>
+<a class="secondary-btn" href="{{ url_for('marketplace') }}#my-listings">Review offer in My Listings</a>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty"><h3>No pending offers yet</h3><p class="muted">When a recycler sends an offer on one of your available listings, it will appear here.</p><a href="{{ url_for('marketplace') }}">Open Marketplace</a></div>
+{% endif %}
+</main>
+</body>
+</html>
