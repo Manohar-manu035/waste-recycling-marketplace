@@ -3,6 +3,7 @@ import sqlite3
 import os
 import hmac
 import uuid
+import re
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -655,6 +656,66 @@ def admin_logout():
     session.pop("is_admin", None)
     return redirect("/admin-login")
 
+
+
+@app.route("/smart-advisor")
+@login_required
+def smart_advisor():
+    """Compare pending offers on the current seller's own available listings."""
+    if session.get("user_role", "both") not in {"seller", "both"}:
+        flash("The Smart Offer Advisor is available for seller accounts.")
+        return redirect(url_for("marketplace"))
+
+    conn = get_db()
+    rows = conn.execute("""
+        SELECT l.id AS listing_id, l.item_name, l.category, l.quantity,
+               o.id AS offer_id, o.offer_price, o.message, o.created_at,
+               u.name AS buyer_name
+        FROM marketplace_listings l
+        JOIN marketplace_offers o ON o.listing_id = l.id
+        JOIN users u ON u.id = o.buyer_id
+        WHERE l.seller_id = ? AND l.status = 'Available' AND o.status = 'Pending'
+        ORDER BY l.category, o.created_at DESC
+    """, (session["user_id"],)).fetchall()
+    conn.close()
+
+    offers = []
+    for row in rows:
+        item = dict(row)
+        quantity_text = str(item.get("quantity") or "").strip().lower().replace(",", "")
+        match = re.search(r"(\d+(?:\.\d+)?)\s*(kg|kgs|kilograms?|g|grams?|tonnes?|tons?|t)\b", quantity_text)
+        quantity_kg = None
+        if match:
+            amount = float(match.group(1))
+            unit = match.group(2)
+            if amount > 0:
+                if unit in {"g", "gram", "grams"}:
+                    quantity_kg = amount / 1000
+                elif unit in {"tonne", "tonnes", "ton", "tons", "t"}:
+                    quantity_kg = amount * 1000
+                else:
+                    quantity_kg = amount
+        item["quantity_kg"] = quantity_kg
+        item["offer_per_kg"] = (item["offer_price"] / quantity_kg) if quantity_kg else None
+        offers.append(item)
+
+    best_by_category = {}
+    for item in offers:
+        if item["offer_per_kg"] is None:
+            continue
+        key = (item["category"] or "").strip().lower()
+        current = best_by_category.get(key)
+        if current is None or item["offer_per_kg"] > current["offer_per_kg"]:
+            best_by_category[key] = item["offer_id"]
+
+    for item in offers:
+        key = (item["category"] or "").strip().lower()
+        item["is_best_comparable"] = (
+            item["offer_per_kg"] is not None
+            and best_by_category.get(key) == item["offer_id"]
+        )
+
+    return render_template("smart_advisor.html", offers=offers)
 
 @app.route("/classify", methods=["GET", "POST"])
 @login_required
