@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Waste Intelligence & Value Estimator - EcoSmart</title>
+    <title>Smart Waste Value & Offer Advisor - EcoSmart</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
@@ -30,26 +30,16 @@
 
     <section class="features">
 
-        <h2>🤖 Waste Intelligence & Value Estimator</h2>
+        <h2>♻️ Smart Waste Value & Offer Advisor</h2>
 
         <p style="margin-bottom: 30px;">
-            Upload a photo, confirm the material and its condition, and enter its weight for an indicative value range. The photo is stored for display; automatic AI image recognition is not connected yet.
+            Choose the material you already know, enter its quantity and condition, and get an indicative value estimate. Sellers can also compare pending buyer offers for the same material below.
         </p>
 
 
         <div class="card" style="max-width: 500px; margin: auto;">
 
-            <form method="POST" enctype="multipart/form-data">
-
-                <label for="waste_image">Upload waste photo</label>
-                <input
-                    type="file"
-                    id="waste_image"
-                    name="waste_image"
-                    accept="image/*"
-                    required
-                    style="width:100%; padding:14px; margin:15px 0;"
-                >
+            <form method="POST">
 
                 <label for="material">Confirm material type</label>
                 <select id="material" name="material" required
@@ -87,7 +77,7 @@
                     class="primary-btn"
                     style="border:none; cursor:pointer;"
                 >
-                    ♻️ Estimate Waste Value
+                    ♻️ Estimate Value & Compare Offers
                 </button>
 
             </form>
@@ -102,7 +92,7 @@
 
     <footer>
         <p>
-            © 2026 EcoSmart Waste Management 🌍
+            © 2026 EcoSmart Waste Recycling Marketplace 🌍
         </p>
     </footer>
 
