@@ -50,13 +50,15 @@
             <h3 style="margin-top:25px;">♻️ Recommended Action</h3>
             <p style="margin-top:10px;">{{ advice }}</p>
 
-            <h3 style="margin-top:25px;">Estimated Value (Illustrative)</h3>
+            <h3 style="margin-top:25px;">Estimated Value Range (Illustrative)</h3>
             <p>Confirmed material: <strong>{{ category }}</strong></p>
             <p>Quantity: <strong>{{ "%.2f"|format(quantity) }} kg</strong></p>
-            <p>Sample rate: <strong>₹{{ "%.2f"|format(rate) }} per kg</strong></p>
+            <p>Material condition: <strong>{{ quality_label }}</strong></p>
+            <p>Adjusted sample rate: <strong>₹{{ "%.2f"|format(rate) }} per kg</strong></p>
             <p style="font-size:24px; font-weight:bold; margin-top:12px;">
-                Estimated total: ₹{{ "%.2f"|format(estimated_value) }}
+                Estimated midpoint: ₹{{ "%.2f"|format(estimated_value) }}
             </p>
+            <p>Indicative range: <strong>₹{{ "%.2f"|format(estimate_low) }} – ₹{{ "%.2f"|format(estimate_high) }}</strong></p>
 
             <p style="margin-top:20px;">{{ message }}</p>
 
