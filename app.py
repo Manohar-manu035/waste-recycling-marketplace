@@ -730,7 +730,7 @@ def classify():
                 if any(term in listing_category for term in category_terms[material]):
                     offer = dict(row)
                     quantity_text = str(offer.get("listing_quantity") or "").strip().lower().replace(",", "")
-                    match = re.search(r"(\\d+(?:\\.\\d+)?)\\s*(kg|kgs|kilograms?|g|grams?|tonnes?|tons?|t)\\b", quantity_text)
+                    match = re.search(r"(\d+(?:\.\d+)?)\s*(kg|kgs|kilograms?|g|grams?|tonnes?|tons?|t)\b", quantity_text)
                     quantity_kg = None
                     if match:
                         amount = float(match.group(1))
