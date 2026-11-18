@@ -845,7 +845,44 @@ def admin_listings():
         ORDER BY l.id DESC
     """).fetchall()
     conn.close()
-    return render_template("admin_records.html", title="Marketplace Listings", subtitle="Monitor recyclable materials listed by sellers.", records=[dict(row) for row in rows], columns=[("id", "Listing ID"), ("item_name", "Material"), ("category", "Category"), ("quantity", "Quantity"), ("expected_price", "Expected Price"), ("location", "Location"), ("seller", "Seller"), ("status", "Status")], empty_message="No marketplace listings yet.")
+    return render_template("admin_records.html", title="Marketplace Listings", subtitle="Monitor recyclable materials listed by sellers. Available listings can be removed by the administrator if they are inappropriate or invalid.", records=[dict(row) for row in rows], columns=[("id", "Listing ID"), ("item_name", "Material"), ("category", "Category"), ("quantity", "Quantity"), ("expected_price", "Expected Price"), ("location", "Location"), ("seller", "Seller"), ("status", "Status")], empty_message="No marketplace listings yet.")
+
+
+@app.route("/admin/listings/remove", methods=["POST"])
+def admin_remove_listing():
+    if not session.get("is_admin"):
+        return redirect(url_for("admin_login"))
+
+    listing_id = request.form.get("listing_id", type=int)
+    if not listing_id:
+        flash("Please select a valid listing.")
+        return redirect(url_for("admin_listings"))
+
+    conn = get_db()
+    listing = conn.execute(
+        "SELECT status FROM marketplace_listings WHERE id = ?", (listing_id,)
+    ).fetchone()
+    if not listing:
+        conn.close()
+        flash("That listing could not be found.")
+        return redirect(url_for("admin_listings"))
+    if listing["status"] != "Available":
+        conn.close()
+        flash("Only available listings can be removed. Accepted deals and completed collections are protected.")
+        return redirect(url_for("admin_listings"))
+
+    conn.execute(
+        "UPDATE marketplace_listings SET status = 'Removed by Admin' WHERE id = ?",
+        (listing_id,)
+    )
+    conn.execute(
+        "UPDATE marketplace_offers SET status = 'Rejected' WHERE listing_id = ? AND status = 'Pending'",
+        (listing_id,)
+    )
+    conn.commit()
+    conn.close()
+    flash("The listing was removed from the marketplace and its pending offers were closed.")
+    return redirect(url_for("admin_listings"))
 
 
 @app.route("/admin/offers")
