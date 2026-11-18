@@ -458,15 +458,52 @@ def marketplace():
                 flash("Enter a quantity greater than 0 and up to 100,000 using kg, g or tonnes (example: 20 kg).")
                 return redirect(url_for("marketplace") + "#my-listings")
 
+            current_image = conn.execute(
+                "SELECT image_filename FROM marketplace_listings WHERE id = ? AND seller_id = ?",
+                (listing_id, user_id)
+            ).fetchone()
+            old_image_filename = current_image["image_filename"] if current_image else None
+            new_image_filename = old_image_filename
+            remove_image = request.form.get("remove_listing_image") == "yes"
+            image_file = request.files.get("listing_image")
+            if remove_image:
+                new_image_filename = None
+            elif image_file and image_file.filename:
+                extension = os.path.splitext(image_file.filename)[1].lower()
+                allowed_image_types = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+                if extension not in allowed_image_types or image_file.mimetype != allowed_image_types[extension]:
+                    conn.close()
+                    flash("Upload a JPG, PNG or WEBP image.")
+                    return redirect(url_for("marketplace") + "#my-listings")
+                image_data = image_file.stream.read(5 * 1024 * 1024 + 1)
+                valid_signature = (
+                    (extension in {".jpg", ".jpeg"} and image_data.startswith(bytes([255, 216, 255]))) or
+                    (extension == ".png" and image_data.startswith(bytes([137, 80, 78, 71, 13, 10, 26, 10]))) or
+                    (extension == ".webp" and image_data.startswith(b"RIFF") and image_data[8:12] == b"WEBP")
+                )
+                if len(image_data) > 5 * 1024 * 1024 or not valid_signature:
+                    conn.close()
+                    flash("The image must be a valid JPG, PNG or WEBP file up to 5 MB.")
+                    return redirect(url_for("marketplace") + "#my-listings")
+                new_image_filename = uuid.uuid4().hex + extension
+                os.makedirs("uploads", exist_ok=True)
+                with open(os.path.join("uploads", new_image_filename), "wb") as saved_image:
+                    saved_image.write(image_data)
+
             conn.execute("""
                 UPDATE marketplace_listings
                 SET item_name = ?, category = ?, quantity = ?, expected_price = ?,
-                    location = ?, description = ?
+                    location = ?, description = ?, image_filename = ?
                 WHERE id = ? AND seller_id = ? AND status = 'Available'
-            """, (item_name, category, quantity, expected_price, location, description, listing_id, user_id))
+            """, (item_name, category, quantity, expected_price, location, description,
+                  new_image_filename, listing_id, user_id))
             conn.commit()
             conn.close()
-            flash("Your listing details have been updated.")
+            if old_image_filename and old_image_filename != new_image_filename:
+                old_image_path = os.path.join("uploads", os.path.basename(old_image_filename))
+                if os.path.isfile(old_image_path):
+                    os.remove(old_image_path)
+            flash("Your listing details and photo have been updated.")
             return redirect(url_for("marketplace") + "#my-listings")
 
         if action == "withdraw_listing":
