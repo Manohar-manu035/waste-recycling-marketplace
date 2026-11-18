@@ -570,13 +570,13 @@ def marketplace():
         if action == "accept_offer":
             offer_id = request.form.get("offer_id", type=int)
             offer = conn.execute("""
-                SELECT o.id, o.listing_id, o.status, l.seller_id
+                SELECT o.id, o.listing_id, o.status, l.seller_id, l.status AS listing_status
                 FROM marketplace_offers o
                 JOIN marketplace_listings l ON l.id = o.listing_id
                 WHERE o.id = ?
             """, (offer_id,)).fetchone()
 
-            if not offer or offer["seller_id"] != user_id or offer["status"] != "Pending":
+            if not offer or offer["seller_id"] != user_id or offer["status"] != "Pending" or offer["listing_status"] != "Available":
                 conn.close()
                 flash("You cannot accept this offer.")
                 return redirect(url_for("marketplace"))
