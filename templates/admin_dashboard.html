@@ -16,10 +16,16 @@
 <main class="admin-wrap">
 <h2>Administrator Dashboard</h2>
 <p>Monitor marketplace activity, collection arrangements and reported waste problems.</p>
+<h3>Marketplace Activity Overview</h3>
+<p>These live counts help you quickly understand active listings, removed listings, offers awaiting seller response and successfully completed deals.</p>
 <div class="admin-grid">
 <section class="admin-stat"><h3>Registered Users</h3><div class="admin-number">{{ total_users }}</div></section>
 <section class="admin-stat"><h3>Material Listings</h3><div class="admin-number">{{ total_listings }}</div></section>
 <section class="admin-stat"><h3>Buyer Offers</h3><div class="admin-number">{{ total_offers }}</div></section>
+<section class="admin-stat"><h3>Active Listings</h3><div class="admin-number">{{ active_listings }}</div></section>
+<section class="admin-stat"><h3>Removed Listings</h3><div class="admin-number">{{ removed_listings }}</div></section>
+<section class="admin-stat"><h3>Pending Offers</h3><div class="admin-number">{{ pending_offers }}</div></section>
+<section class="admin-stat"><h3>Completed Deals</h3><div class="admin-number">{{ completed_deals }}</div></section>
 <section class="admin-stat"><h3>Collections</h3><div class="admin-number">{{ total_pickups }}</div></section>
 <section class="admin-stat"><h3>Awaiting Arrangement</h3><div class="admin-number">{{ pending_pickups }}</div></section>
 <section class="admin-stat"><h3>Waste Reports</h3><div class="admin-number">{{ total_reports }}</div></section>
