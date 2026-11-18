@@ -9,6 +9,7 @@
 .details-wrap{max-width:850px;margin:32px auto;padding:0 18px 45px}
 .details-card{background:#fff;padding:26px;border-radius:16px;box-shadow:0 3px 14px rgba(0,0,0,.08)}
 .details-card h1,.details-card h2{color:#176b45}
+.listing-photo{width:100%;max-height:380px;object-fit:contain;background:#f5faf6;border-radius:12px;margin:14px 0}
 .details-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0}
 .detail-item{background:#f5faf6;padding:14px;border-radius:10px}
 .detail-item span{display:block;color:#63756b;font-size:13px;margin-bottom:5px}
@@ -30,6 +31,7 @@
 <main class="details-wrap">
   <p><a class="secondary-btn" href="{{ url_for('marketplace') }}">← Back to Marketplace</a></p>
   <article class="details-card">
+    {% if listing.image_filename %}<img class="listing-photo" src="{{ url_for('uploaded_file', filename=listing.image_filename) }}" alt="Photo of {{ listing.item_name }}">{% endif %}
     <span class="pill">{{ listing.category }}</span>
     <h1>{{ listing.item_name }}</h1>
     <p class="detail-description">{{ listing.description or "The seller has not added an extra description." }}</p>
