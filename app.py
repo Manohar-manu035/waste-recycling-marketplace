@@ -572,37 +572,47 @@ def recycling_centers():
 @app.route("/report-problem", methods=["GET", "POST"])
 @login_required
 def report_problem():
+    user_id = session["user_id"]
+    conn = get_db()
+
     if request.method == "POST":
         location = request.form.get("location", "").strip()
         problem_type = request.form.get("problem_type", "").strip()
         description = request.form.get("description", "").strip()
         if not all([location, problem_type, description]):
-            return render_template("report_problem.html", submitted=False, error="Please complete all fields.")
+            reports = conn.execute("""
+                SELECT id, location, problem_type, description, status
+                FROM waste_reports WHERE user_id = ? ORDER BY id DESC
+            """, (user_id,)).fetchall()
+            conn.close()
+            return render_template(
+                "report_problem.html", submitted=False, error="Please complete all fields.", reports=reports
+            )
 
-        conn = get_db()
         conn.execute("""
             INSERT INTO waste_reports (user_id, location, problem_type, description)
             VALUES (?, ?, ?, ?)
-        """, (session["user_id"], location, problem_type, description))
+        """, (user_id, location, problem_type, description))
         conn.commit()
-        conn.close()
-        return render_template("report_problem.html", submitted=True)
+        submitted = True
+    else:
+        submitted = False
 
-    return render_template("report_problem.html", submitted=False)
-
-
-@app.route("/my-reports")
-@login_required
-def my_reports():
-    conn = get_db()
     reports = conn.execute("""
         SELECT id, location, problem_type, description, status
         FROM waste_reports
         WHERE user_id = ?
         ORDER BY id DESC
-    """, (session["user_id"],)).fetchall()
+    """, (user_id,)).fetchall()
     conn.close()
-    return render_template("my_waste_reports.html", reports=reports)
+    return render_template("report_problem.html", submitted=submitted, reports=reports)
+
+
+@app.route("/my-reports")
+@login_required
+def my_reports():
+    # Keep old links working, but show the report history inside the reporting page.
+    return redirect(url_for("report_problem") + "#my-reports")
 
 
 @app.route("/waste-reports")
