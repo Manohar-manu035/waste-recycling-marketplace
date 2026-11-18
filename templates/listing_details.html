@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listing Details | EcoSmart</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.details-wrap{max-width:850px;margin:32px auto;padding:0 18px 45px}
+.details-card{background:#fff;padding:26px;border-radius:16px;box-shadow:0 3px 14px rgba(0,0,0,.08)}
+.details-card h1,.details-card h2{color:#176b45}
+.details-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0}
+.detail-item{background:#f5faf6;padding:14px;border-radius:10px}
+.detail-item span{display:block;color:#63756b;font-size:13px;margin-bottom:5px}
+.detail-item strong{overflow-wrap:anywhere}
+.detail-description{white-space:pre-wrap;line-height:1.6}
+.offer-box{background:#f5faf6;padding:18px;border-radius:12px;margin-top:22px}
+.offer-box input,.offer-box textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5d1;border-radius:8px;font:inherit;margin:7px 0 12px}
+.small-btn{border:0;border-radius:8px;padding:11px 16px;background:#238b57;color:white;font-weight:700;cursor:pointer}
+.secondary-btn{display:inline-block;padding:10px 14px;border-radius:8px;background:#e5f2e9;color:#176b45;text-decoration:none;font-weight:700}
+.pill{display:inline-block;padding:5px 10px;background:#e8f7ec;color:#176b45;border-radius:18px;font-size:13px;font-weight:700}
+.notice{background:#fff7df;padding:12px;border-radius:8px;margin-top:16px}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="logo">♻️ EcoSmart</div>
+  <div class="nav-links"><a href="{{ url_for('marketplace') }}">Marketplace</a><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('logout') }}">Sign Out</a></div>
+</nav>
+<main class="details-wrap">
+  <p><a class="secondary-btn" href="{{ url_for('marketplace') }}">← Back to Marketplace</a></p>
+  <article class="details-card">
+    <span class="pill">{{ listing.category }}</span>
+    <h1>{{ listing.item_name }}</h1>
+    <p class="detail-description">{{ listing.description or "The seller has not added an extra description." }}</p>
+    <div class="details-grid">
+      <div class="detail-item"><span>Available quantity</span><strong>{{ listing.quantity }}</strong></div>
+      <div class="detail-item"><span>Expected price</span><strong>{% if listing.expected_price == 0 %}Free / Open to offers{% else %}₹{{ "%.2f"|format(listing.expected_price) }}{% endif %}</strong></div>
+      <div class="detail-item"><span>Category</span><strong>{{ listing.category }}</strong></div>
+      <div class="detail-item"><span>Seller</span><strong>{{ listing.seller_display_name or listing.seller_name }}</strong></div>
+      <div class="detail-item"><span>Area / locality</span><strong>{{ listing.location }}</strong></div>
+      <div class="detail-item"><span>Listing status</span><strong>{{ listing.status }}</strong></div>
+    </div>
+    {% if listing.seller_id == current_user_id %}
+      <div class="notice">This is your listing. You can manage it under My Listings & Buyer Offers in the Marketplace.</div>
+    {% elif role in ['recycler', 'both'] %}
+      <div class="offer-box">
+        <h2>Make an Offer</h2>
+        <p>Enter the amount you are offering for this listing. The seller will review it.</p>
+        <form method="POST" action="{{ url_for('marketplace') }}">
+          <input type="hidden" name="action" value="make_offer">
+          <input type="hidden" name="listing_id" value="{{ listing.id }}">
+          <label for="offer_price">Your offer amount (₹)</label>
+          <input id="offer_price" type="number" name="offer_price" min="0.01" max="100000000" step="0.01" required placeholder="Enter an amount above ₹0">
+          <label for="message">Message (optional)</label>
+          <textarea id="message" name="message" rows="3" maxlength="250" placeholder="Add a short note for the seller"></textarea>
+          <button class="small-btn" type="submit">Send Offer to Seller</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="notice">Seller accounts can view listings. To make a purchase offer, use a recycler/buyer account.</div>
+    {% endif %}
+    <p class="notice">For privacy, the seller's personal contact details are shared only after an offer is accepted and collection is arranged.</p>
+  </article>
+</main>
+</body>
+</html>
