@@ -97,7 +97,7 @@
             {% if listing.seller_id != current_user_id and role in ['recycler', 'both'] %}
             <div class="offer-box">
               <strong>Interested in this material?</strong>
-              <form method="POST" class="offer-form">
+              <form method="POST" class="offer-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                 <input type="hidden" name="action" value="make_offer">
                 <input type="hidden" name="listing_id" value="{{ listing.id }}">
                 <div><label>Offer amount (₹)</label><input type="number" name="offer_price" min="0.01" step="0.01" required placeholder="Enter an amount above ₹0"></div>
@@ -123,7 +123,7 @@
       <h2>＋ List Recyclable Material</h2>
       <p class="muted" style="margin:8px 0 18px">Add the material you want to sell or give for reuse. Buyers can send offers directly to you.</p>
       {% if role in ['seller', 'both'] %}
-      <form method="POST" enctype="multipart/form-data" class="market-form">
+      <form method="POST" enctype="multipart/form-data" class="market-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="action" value="create_listing">
         <div><label for="item_name">Material name *</label><input id="item_name" name="item_name" maxlength="100" placeholder="e.g. Clean cardboard boxes" required></div>
         <div><label for="category">Material category *</label><select id="category" name="category" required><option value="">Choose category</option><option>Plastic</option><option>Paper and cardboard</option><option>Metal</option><option>Glass</option><option>E-waste</option><option>Textiles</option><option>Other</option></select></div>
@@ -152,7 +152,7 @@
             {% if listing_offers|length == 0 %}
             <details style="margin:10px 0">
               <summary style="cursor:pointer;font-weight:600">Edit Listing Details</summary>
-              <form method="POST" enctype="multipart/form-data" style="margin-top:12px">
+              <form method="POST" enctype="multipart/form-data" style="margin-top:12px"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                 <input type="hidden" name="action" value="edit_listing">
                 <input type="hidden" name="listing_id" value="{{ listing.id }}">
                 <div><label>Material name</label><input name="item_name" maxlength="100" value="{{ listing.item_name }}" required></div>
@@ -178,7 +178,7 @@
             {% else %}
             <p class="muted">Editing is closed because a buyer has already sent an offer.</p>
             {% endif %}
-            <form method="POST" onsubmit="return confirm('Withdraw this listing? Buyers will no longer see it, and pending offers will be closed.');" style="margin:10px 0">
+            <form method="POST" onsubmit="return confirm('Withdraw this listing? Buyers will no longer see it, and pending offers will be closed.');" style="margin:10px 0"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
               <input type="hidden" name="action" value="withdraw_listing">
               <input type="hidden" name="listing_id" value="{{ listing.id }}">
               <button class="secondary-btn" type="submit">Withdraw Listing</button>
@@ -195,7 +195,7 @@
                 {% if offer.message %}<p class="muted">{{ offer.message }}</p>{% endif %}
                 <p><span class="pill">{{ offer.status }}</span></p>
                 {% if offer.status == 'Pending' and listing.status == 'Available' %}
-                <form method="POST">
+                <form method="POST"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                   <input type="hidden" name="action" value="accept_offer">
                   <input type="hidden" name="offer_id" value="{{ offer.id }}">
                   <button class="small-btn" type="submit">Accept This Offer</button>
