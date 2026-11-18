@@ -264,6 +264,8 @@ document.addEventListener("DOMContentLoaded", function () {
       const preview = document.getElementById(targetId);
       if (!preview) return;
       if (file && file.type.startsWith("image/")) {
+        const removeCheckbox = input.closest("form").querySelector('input[name="remove_listing_image"]');
+        if (removeCheckbox) removeCheckbox.checked = false;
         preview.src = URL.createObjectURL(file);
         preview.style.display = "block";
       }
