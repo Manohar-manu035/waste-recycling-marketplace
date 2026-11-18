@@ -575,14 +575,62 @@ def marketplace():
         flash("Please choose a valid marketplace action.")
         return redirect(url_for("marketplace"))
 
+    search_text = request.args.get("q", "").strip()[:100]
+    category_filter = request.args.get("category", "").strip()[:80]
+    location_filter = request.args.get("location", "").strip()[:120]
+    min_price_text = request.args.get("min_price", "").strip()
+    max_price_text = request.args.get("max_price", "").strip()
+    min_price = None
+    max_price = None
+    price_filter_valid = True
+    try:
+        if min_price_text:
+            min_price = float(min_price_text)
+            if not math.isfinite(min_price) or min_price < 0:
+                raise ValueError
+        if max_price_text:
+            max_price = float(max_price_text)
+            if not math.isfinite(max_price) or max_price < 0:
+                raise ValueError
+        if min_price is not None and max_price is not None and min_price > max_price:
+            raise ValueError
+    except (TypeError, ValueError):
+        price_filter_valid = False
+        min_price = None
+        max_price = None
+        flash("Enter valid non-negative prices, with the minimum not greater than the maximum.")
+
     conn = get_db()
-    listings = conn.execute("""
+    listing_sql = """
         SELECT l.*, u.name AS seller_display_name
         FROM marketplace_listings l
         LEFT JOIN users u ON u.id = l.seller_id
         WHERE l.status = 'Available'
-        ORDER BY l.id DESC
-    """).fetchall()
+    """
+    listing_params = []
+    if search_text:
+        listing_sql += " AND l.item_name LIKE ?"
+        listing_params.append(f"%{search_text}%")
+    if category_filter:
+        listing_sql += " AND l.category = ?"
+        listing_params.append(category_filter)
+    if location_filter:
+        listing_sql += " AND l.location LIKE ?"
+        listing_params.append(f"%{location_filter}%")
+    if price_filter_valid and min_price is not None:
+        listing_sql += " AND l.expected_price >= ?"
+        listing_params.append(min_price)
+    if price_filter_valid and max_price is not None:
+        listing_sql += " AND l.expected_price <= ?"
+        listing_params.append(max_price)
+    listing_sql += " ORDER BY l.id DESC"
+    listings = conn.execute(listing_sql, listing_params).fetchall()
+    listing_categories = [row[0] for row in conn.execute(
+        "SELECT DISTINCT category FROM marketplace_listings WHERE status = 'Available' AND category IS NOT NULL AND category != '' ORDER BY category"
+    ).fetchall()]
+    listing_locations = [row[0] for row in conn.execute(
+        "SELECT DISTINCT location FROM marketplace_listings WHERE status = 'Available' AND location IS NOT NULL AND location != '' ORDER BY location"
+    ).fetchall()]
 
     my_listings = conn.execute("""
         SELECT * FROM marketplace_listings WHERE seller_id = ? ORDER BY id DESC
@@ -630,7 +678,14 @@ def marketplace():
         collections=collections,
         user_name=session.get("user_name", "User"),
         role=role,
-        current_user_id=user_id
+        current_user_id=user_id,
+        search_text=search_text,
+        category_filter=category_filter,
+        location_filter=location_filter,
+        min_price_text=min_price_text,
+        max_price_text=max_price_text,
+        listing_categories=listing_categories,
+        listing_locations=listing_locations
     )
 
 
