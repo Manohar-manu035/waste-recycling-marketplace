@@ -20,7 +20,7 @@
 <p>Sign in to manage your listings, buyer offers and collections.</p>
 {% with messages = get_flashed_messages() %}{% for message in messages %}<div class="success">{{ message }}</div>{% endfor %}{% endwith %}
 {% if error %}<div class="error">{{ error }}</div>{% endif %}
-<form method="POST">
+<form method="POST"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 <label for="email">Email address</label>
 <input id="email" type="email" name="email" placeholder="Email address" required>
 <label for="password">Password</label>
