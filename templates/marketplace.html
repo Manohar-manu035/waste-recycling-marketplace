@@ -185,8 +185,8 @@
     {% endif %}
 
     <section id="collections">
-      <h2 class="section-title">{% if role == 'seller' %}🚚 Collections for Materials I Sell{% elif role == 'recycler' %}🚚 Collections for Materials I Buy{% else %}🚚 My Marketplace Collections{% endif %}</h2>
-      <p class="muted" style="margin-bottom:16px">{% if role == 'seller' %}Coordinate collection dates and locations with buyers whose offers you accepted.{% elif role == 'recycler' %}Coordinate collection dates and locations with sellers who accepted your offers.{% else %}Manage collections for materials you sell and materials you buy.{% endif %}</p>
+      <h2 class="section-title">{% if role == 'seller' %}🚚 Accepted Sales{% elif role == 'recycler' %}🚚 Accepted Purchases{% else %}🚚 Accepted Marketplace Deals{% endif %}</h2>
+      <p class="muted" style="margin-bottom:16px">Your accepted deals are listed here. Open the separate Pickup Tracking page to arrange collection details, view the map, see contact information, and update pickup progress.</p>
       {% if collections %}
       <div class="activity-grid">
         {% for collection in collections %}
@@ -194,62 +194,13 @@
           <h3>{{ collection.item_name }}</h3>
           <p><strong>Quantity:</strong> {{ collection.quantity }}</p>
           <p><strong>Agreed offer:</strong> ₹{{ "%.2f"|format(collection.offer_price) }}</p>
-          <p><strong>Seller:</strong> {{ collection.seller_name }} · <strong>Recycler:</strong> {{ collection.buyer_name }}</p>
           <p><strong>Status:</strong> <span class="pill">{{ collection.status }}</span></p>
-          <div class="offer-box" style="margin-top:12px">
-            <strong>Contact details for this accepted deal</strong>
-            <p><strong>Seller:</strong> {{ collection.seller_name }} · {{ collection.seller_email }}</p>
-            {% if collection.seller_phone %}<p><strong>Seller phone:</strong> {{ collection.seller_phone }}</p>{% else %}<p class="muted">Seller phone not added yet.</p>{% endif %}
-            <p><strong>Buyer:</strong> {{ collection.buyer_name }} · {{ collection.buyer_email }}</p>
-            {% if collection.buyer_phone %}<p><strong>Buyer phone:</strong> {{ collection.buyer_phone }}</p>{% else %}<p class="muted">Buyer phone not added yet.</p>{% endif %}
-            <form method="POST" style="margin-top:10px">
-              <input type="hidden" name="action" value="save_contact">
-              <label for="contact_phone_{{ collection.id }}">Your phone number</label>
-              <input id="contact_phone_{{ collection.id }}" type="tel" name="phone" maxlength="20" pattern="[+0-9() .-]{7,20}" placeholder="Enter your contact number" required>
-              <button class="small-btn" type="submit" style="margin-top:8px">Save My Contact Number</button>
-            </form>
-          </div>
-
-          {% if not collection.collection_date or not collection.collection_location %}
-          <form method="POST" style="margin-top:14px">
-            <input type="hidden" name="action" value="schedule_collection">
-            <input type="hidden" name="collection_id" value="{{ collection.id }}">
-            <label>Agreed collection date</label>
-            <input type="date" name="collection_date" required>
-            <label style="margin-top:10px">Agreed collection time</label>
-            <input type="time" name="collection_time" required>
-            <label style="margin-top:10px">Agreed collection point / area</label>
-            <input type="text" name="collection_location" maxlength="160" placeholder="Agree a safe public collection point" required>
-            <label style="margin-top:10px">Notes (optional)</label>
-            <textarea name="notes" rows="2" maxlength="300" placeholder="Any agreed collection details"></textarea>
-            <button class="small-btn" type="submit" style="margin-top:10px">Save Collection Arrangement</button>
-          </form>
-          {% else %}
-          <p><strong>Date:</strong> {{ collection.collection_date }}</p>
-          <p><strong>Time:</strong> {{ collection.collection_time or "Not set" }}</p>
-          <p><strong>Collection point:</strong> {{ collection.collection_location }}</p>
-          <p><a class="secondary-btn" href="https://www.google.com/maps/dir/?api=1&destination={{ collection.collection_location|urlencode }}" target="_blank" rel="noopener">Open pickup directions in Google Maps</a></p>
-          <iframe title="Agreed pickup location map" width="100%" height="230" style="border:0;border-radius:10px;margin-top:10px" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q={{ collection.collection_location|urlencode }}&output=embed"></iframe>
-          {% if collection.notes %}<p><strong>Notes:</strong> {{ collection.notes }}</p>{% endif %}
-          <div class="offer-box">
-            <strong>Pickup progress</strong>
-            <p>Offer accepted → Scheduled → On the way → Arrived → Collected → Completed</p>
-            {% if collection.status == 'Scheduled' and current_user_id == collection.buyer_id %}
-            <form method="POST" style="margin-top:10px"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="small-btn" name="status" value="On the way" type="submit">Buyer is on the way</button></form>
-            {% elif collection.status == 'On the way' and current_user_id == collection.buyer_id %}
-            <form method="POST" style="margin-top:10px"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="small-btn" name="status" value="Arrived" type="submit">Buyer has arrived</button></form>
-            {% elif collection.status == 'Arrived' and current_user_id == collection.buyer_id %}
-            <form method="POST" style="margin-top:10px"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="small-btn" name="status" value="Collected" type="submit">Mark waste as collected</button></form>
-            {% elif collection.status == 'Collected' and current_user_id == collection.seller_id %}
-            <form method="POST" style="margin-top:10px"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="small-btn" name="status" value="Completed" type="submit">Confirm transaction completed</button></form>
-            {% endif %}
-          </div>
-          {% endif %}
+          <a class="secondary-btn" href="{{ url_for('pickup_tracking') }}">Open Pickup Tracking</a>
         </article>
         {% endfor %}
       </div>
       {% else %}
-      <div class="empty">No collections yet. When a seller accepts a buyer's offer, the collection will appear here.</div>
+      <div class="empty">No accepted deals yet. When a seller accepts a buyer's offer, the deal will appear here.</div>
       {% endif %}
     </section>
 </main>
