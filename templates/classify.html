@@ -39,7 +39,7 @@
 
         <div class="card" style="max-width: 500px; margin: auto;">
 
-            <form method="POST">
+            <form method="POST"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 
                 <label for="material">Confirm material type</label>
                 <select id="material" name="material" required
