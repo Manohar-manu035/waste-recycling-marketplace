@@ -351,6 +351,17 @@ def marketplace():
                 conn.close()
                 flash("This listing is no longer available for offers.")
                 return redirect(url_for("marketplace"))
+
+            existing_offer = conn.execute("""
+                SELECT id FROM marketplace_offers
+                WHERE listing_id = ? AND buyer_id = ? AND status = 'Pending'
+                LIMIT 1
+            """, (listing_id, user_id)).fetchone()
+            if existing_offer:
+                conn.close()
+                flash("You already have a pending offer for this listing. Wait for the seller to respond before sending another.")
+                return redirect(url_for("marketplace"))
+
             conn.execute("""
                 INSERT INTO marketplace_offers (listing_id, buyer_id, offer_price, message)
                 VALUES (?, ?, ?, ?)
