@@ -37,7 +37,7 @@
             📦 Pickup Details
         </h3>
 
-        <form method="POST">
+        <form method="POST"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 
             <label>
                 📍 Pickup Address
