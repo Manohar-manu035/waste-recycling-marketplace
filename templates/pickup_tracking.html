@@ -17,7 +17,12 @@
 .tracking-card input,.tracking-card textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5d1;border-radius:8px;font:inherit;margin:5px 0 12px}
 .action-btn{border:0;border-radius:8px;padding:10px 15px;background:#238b57;color:white;font-weight:700;cursor:pointer}
 .map-link{display:inline-block;padding:10px 14px;background:#e5f2e9;color:#176b45;border-radius:8px;text-decoration:none;font-weight:700}
-.progress{line-height:1.9;color:#52685c}
+.progress{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 18px}
+.progress-step{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:20px;background:#f0f2f1;color:#78847d;font-size:14px;font-weight:600}
+.progress-step.done{background:#e2f5e8;color:#176b45}
+.progress-step.current{background:#176b45;color:#fff;box-shadow:0 2px 8px rgba(23,107,69,.2)}
+.progress-arrow{color:#9aa69f;font-weight:700}
+.current-status{margin:8px 0 14px;color:#176b45;font-weight:700}
 .empty{padding:22px;background:#f5faf6;border-radius:10px;color:#63756b}
 @media(max-width:600px){.tracking-wrap{padding:0 12px 35px}.tracking-card{padding:16px}}
 </style>
@@ -67,7 +72,18 @@
         </form>
       {% endif %}
       <h3 style="margin-top:18px">Pickup progress</h3>
-      <p class="progress">Offer accepted → Scheduled → On the way → Arrived → Collected → Completed</p>
+      {% set stages = ['Scheduled', 'On the way', 'Arrived', 'Collected', 'Completed'] %}
+      {% set stage_index = stages.index(collection.status) if collection.status in stages else -1 %}
+      <p class="current-status">Current status: {{ collection.status }}</p>
+      <div class="progress" aria-label="Pickup progress">
+        {% for stage in stages %}
+          <span class="progress-step {{ 'done' if loop.index0 < stage_index else ('current' if loop.index0 == stage_index else '') }}">
+            {% if loop.index0 < stage_index %}✓{% elif loop.index0 == stage_index %}●{% else %}○{% endif %}
+            {{ stage }}
+          </span>
+          {% if not loop.last %}<span class="progress-arrow">→</span>{% endif %}
+        {% endfor %}
+      </div>
       {% if collection.status == 'Scheduled' and current_user_id == collection.buyer_id %}
         <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="On the way">Mark: On the way</button></form>
       {% elif collection.status == 'On the way' and current_user_id == collection.buyer_id %}
