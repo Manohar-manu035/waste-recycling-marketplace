@@ -45,6 +45,8 @@ def init_db():
     user_columns = {row["name"] for row in conn.execute("PRAGMA table_info(users)")}
     if "role" not in user_columns:
         conn.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'both'")
+    if "phone" not in user_columns:
+        conn.execute("ALTER TABLE users ADD COLUMN phone TEXT")
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS pickup_requests (
@@ -114,6 +116,7 @@ def init_db():
             seller_id INTEGER NOT NULL,
             buyer_id INTEGER NOT NULL,
             collection_date TEXT,
+            collection_time TEXT,
             collection_location TEXT,
             notes TEXT,
             status TEXT NOT NULL DEFAULT 'Arrange Collection',
@@ -122,6 +125,10 @@ def init_db():
             FOREIGN KEY (offer_id) REFERENCES marketplace_offers(id)
         )
     """)
+
+    collection_columns = {row["name"] for row in conn.execute("PRAGMA table_info(marketplace_collections)")}
+    if "collection_time" not in collection_columns:
+        conn.execute("ALTER TABLE marketplace_collections ADD COLUMN collection_time TEXT")
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS waste_reports (
@@ -343,9 +350,22 @@ def marketplace():
             flash("Offer accepted. The seller and recycler can now arrange collection.")
             return redirect(url_for("marketplace") + "#collections")
 
+        if action == "save_contact":
+            phone = request.form.get("phone", "").strip()
+            if not re.fullmatch(r"[+0-9() .-]{7,20}", phone):
+                conn.close()
+                flash("Enter a valid phone number.")
+                return redirect(url_for("marketplace") + "#collections")
+            conn.execute("UPDATE users SET phone = ? WHERE id = ?", (phone, user_id))
+            conn.commit()
+            conn.close()
+            flash("Your contact number has been saved.")
+            return redirect(url_for("marketplace") + "#collections")
+
         if action == "schedule_collection":
             collection_id = request.form.get("collection_id", type=int)
             collection_date = request.form.get("collection_date", "").strip()
+            collection_time = request.form.get("collection_time", "").strip()
             collection_location = request.form.get("collection_location", "").strip()
             notes = request.form.get("notes", "").strip()
             collection = conn.execute(
@@ -356,15 +376,15 @@ def marketplace():
                 conn.close()
                 flash("You cannot update this collection.")
                 return redirect(url_for("marketplace"))
-            if not collection_date or not collection_location:
+            if not collection_date or not collection_time or not collection_location:
                 conn.close()
-                flash("Enter a collection date and agreed collection point.")
+                flash("Enter a collection date, time and agreed collection point.")
                 return redirect(url_for("marketplace") + "#collections")
             conn.execute("""
                 UPDATE marketplace_collections
-                SET collection_date = ?, collection_location = ?, notes = ?, status = 'Scheduled'
+                SET collection_date = ?, collection_time = ?, collection_location = ?, notes = ?, status = 'Scheduled'
                 WHERE id = ?
-            """, (collection_date, collection_location, notes, collection_id))
+            """, (collection_date, collection_time, collection_location, notes, collection_id))
             conn.commit()
             conn.close()
             flash("Collection details saved.")
@@ -373,18 +393,28 @@ def marketplace():
         if action == "update_collection":
             collection_id = request.form.get("collection_id", type=int)
             new_status = request.form.get("status", "")
-            if new_status not in {"Collected", "Completed"}:
+            if new_status not in {"On the way", "Arrived", "Collected", "Completed"}:
                 conn.close()
                 flash("Invalid collection status.")
                 return redirect(url_for("marketplace") + "#collections")
             collection = conn.execute(
-                "SELECT seller_id, buyer_id FROM marketplace_collections WHERE id = ?",
+                "SELECT seller_id, buyer_id, status FROM marketplace_collections WHERE id = ?",
                 (collection_id,)
             ).fetchone()
             if not collection or user_id not in (collection["seller_id"], collection["buyer_id"]):
                 conn.close()
                 flash("You cannot update this collection.")
                 return redirect(url_for("marketplace") + "#collections")
+            if new_status in {"On the way", "Arrived", "Collected"}:
+                if user_id != collection["buyer_id"] or collection["status"] not in {"Scheduled", "On the way", "Arrived"}:
+                    conn.close()
+                    flash("Only the selected buyer can update the pickup journey.")
+                    return redirect(url_for("marketplace") + "#collections")
+            if new_status == "Completed":
+                if user_id != collection["seller_id"] or collection["status"] != "Collected":
+                    conn.close()
+                    flash("The seller can confirm completion after the buyer marks the waste as collected.")
+                    return redirect(url_for("marketplace") + "#collections")
             conn.execute("UPDATE marketplace_collections SET status = ? WHERE id = ?", (new_status, collection_id))
             if new_status == "Completed":
                 conn.execute("UPDATE marketplace_listings SET status = 'Completed' WHERE id = (SELECT listing_id FROM marketplace_collections WHERE id = ?)",
@@ -430,7 +460,9 @@ def marketplace():
 
     collections = conn.execute("""
         SELECT c.*, l.item_name, l.category, l.quantity,
-               seller.name AS seller_name, buyer.name AS buyer_name,
+               seller.name AS seller_name, seller.email AS seller_email,
+               seller.phone AS seller_phone, buyer.name AS buyer_name,
+               buyer.email AS buyer_email, buyer.phone AS buyer_phone,
                o.offer_price
         FROM marketplace_collections c
         JOIN marketplace_listings l ON l.id = c.listing_id
