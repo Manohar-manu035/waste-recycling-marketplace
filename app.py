@@ -5,6 +5,7 @@ import hmac
 import uuid
 import re
 import math
+from datetime import date, time
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -579,21 +580,33 @@ def marketplace():
             collection_location = request.form.get("collection_location", "").strip()
             notes = request.form.get("notes", "").strip()
             collection = conn.execute(
-                "SELECT seller_id, buyer_id FROM marketplace_collections WHERE id = ?",
+                """SELECT seller_id, buyer_id, status, collection_date, collection_location
+                   FROM marketplace_collections WHERE id = ?""",
                 (collection_id,)
             ).fetchone()
             if not collection or user_id not in (collection["seller_id"], collection["buyer_id"]):
                 conn.close()
                 flash("You cannot update this collection.")
                 return redirect(url_for("marketplace"))
-            if not collection_date or not collection_time or not collection_location:
+            if collection["status"] != "Arrange Collection" or collection["collection_date"] or collection["collection_location"]:
                 conn.close()
-                flash("Enter a collection date, time and agreed collection point.")
+                flash("Pickup details have already been saved for this deal.")
+                return redirect(url_for("marketplace") + "#collections")
+            try:
+                date.fromisoformat(collection_date)
+                time.fromisoformat(collection_time)
+            except (TypeError, ValueError):
+                conn.close()
+                flash("Enter a valid pickup date and time.")
+                return redirect(url_for("marketplace") + "#collections")
+            if not collection_location or len(collection_location) > 160 or len(notes) > 300:
+                conn.close()
+                flash("Enter an agreed pickup point (up to 160 characters). Notes can contain up to 300 characters.")
                 return redirect(url_for("marketplace") + "#collections")
             conn.execute("""
                 UPDATE marketplace_collections
                 SET collection_date = ?, collection_time = ?, collection_location = ?, notes = ?, status = 'Scheduled'
-                WHERE id = ?
+                WHERE id = ? AND status = 'Arrange Collection'
             """, (collection_date, collection_time, collection_location, notes, collection_id))
             conn.commit()
             conn.close()
