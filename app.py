@@ -492,6 +492,35 @@ def marketplace():
     )
 
 
+
+@app.route("/pickup-tracking", methods=["GET"])
+@login_required
+def pickup_tracking():
+    user_id = session["user_id"]
+    conn = get_db()
+    collections = conn.execute("""
+        SELECT c.*, l.item_name, l.category, l.quantity,
+               seller.name AS seller_name, seller.email AS seller_email,
+               seller.phone AS seller_phone, buyer.name AS buyer_name,
+               buyer.email AS buyer_email, buyer.phone AS buyer_phone,
+               o.offer_price
+        FROM marketplace_collections c
+        JOIN marketplace_listings l ON l.id = c.listing_id
+        JOIN users seller ON seller.id = c.seller_id
+        JOIN users buyer ON buyer.id = c.buyer_id
+        JOIN marketplace_offers o ON o.id = c.offer_id
+        WHERE c.seller_id = ? OR c.buyer_id = ?
+        ORDER BY c.id DESC
+    """, (user_id, user_id)).fetchall()
+    conn.close()
+    return render_template(
+        "pickup_tracking.html",
+        collections=collections,
+        current_user_id=user_id,
+        user_name=session.get("user_name", "User")
+    )
+
+
 @app.route("/pickup")
 @login_required
 def pickup():
