@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, session, url_for, f
 import sqlite3
 import os
 import hmac
+import secrets
 import uuid
 import re
 import math
@@ -29,6 +30,22 @@ ADMIN_PASSWORD = os.environ.get("ECOSMART_ADMIN_PASSWORD", "" if IS_PRODUCTION e
 if IS_PRODUCTION and (not ADMIN_EMAIL or len(ADMIN_PASSWORD) < 16):
     raise RuntimeError("Production requires ECOSMART_ADMIN_EMAIL and an ECOSMART_ADMIN_PASSWORD of at least 16 characters.")
 DB_NAME = "database.db"
+
+@app.before_request
+def protect_post_requests():
+    token = session.get("_csrf_token")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["_csrf_token"] = token
+    if request.method == "POST":
+        submitted_token = request.form.get("_csrf_token", "")
+        if not submitted_token or not hmac.compare_digest(submitted_token, token):
+            return "The form expired or could not be verified. Please refresh the page and try again.", 400
+
+@app.context_processor
+def inject_csrf_token():
+    return {"csrf_token": session.get("_csrf_token", "")}
+
 
 
 def get_db():
@@ -976,6 +993,7 @@ def admin_login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
         if ADMIN_EMAIL and ADMIN_PASSWORD and hmac.compare_digest(email, ADMIN_EMAIL) and hmac.compare_digest(password, ADMIN_PASSWORD):
+            session.clear()
             session["is_admin"] = True
             return redirect("/admin")
         error = "Invalid administrator email or password."
