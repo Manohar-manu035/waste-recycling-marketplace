@@ -27,7 +27,7 @@ h1,h2{color:#176b45}.panel label{display:block;margin:16px 0 7px;font-weight:600
 <p>Tell us about overflowing bins, illegal dumping or other waste issues.</p>
 {% if submitted %}<p class="success" role="status">✅ Your report has been submitted successfully. You can track its status below.</p>{% endif %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-<form method="POST">
+<form method="POST"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 <label for="location">Problem Location</label>
 <input type="text" id="location" name="location" placeholder="Enter area, street or PIN code" required>
 <label for="problem_type">Problem Type</label>
