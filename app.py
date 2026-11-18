@@ -248,7 +248,7 @@ def signin():
     return render_template("signin.html")
 
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
     return redirect(url_for("home"))
@@ -1171,7 +1171,7 @@ def admin_collections():
     return render_template("admin_records.html", title="Marketplace Collections", subtitle="Track collection arrangements between sellers and recyclers.", records=[dict(row) for row in rows], columns=[("id", "Collection ID"), ("item_name", "Material"), ("seller", "Seller"), ("buyer", "Buyer"), ("collection_date", "Date"), ("collection_location", "Location"), ("status", "Status")], empty_message="No collections have been arranged yet.")
 
 
-@app.route("/admin-logout")
+@app.route("/admin-logout", methods=["POST"])
 def admin_logout():
     session.pop("is_admin", None)
     return redirect("/admin-login")
