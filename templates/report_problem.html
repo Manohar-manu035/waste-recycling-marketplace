@@ -1,65 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Report Waste Problem - EcoSmart</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <style>
-        .report-wrap { max-width: 700px; margin: 45px auto; padding: 20px; }
-        .report-panel { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 22px rgba(0,0,0,.08); }
-        .report-panel h1 { color: #176b45; text-align: center; }
-        .report-panel label { display: block; margin: 16px 0 7px; font-weight: 600; }
-        .report-panel input, .report-panel select, .report-panel textarea { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #cbd5d1; border-radius: 8px; font-size: 15px; }
-        .report-panel textarea { min-height: 120px; resize: vertical; }
-        .report-panel button { margin-top: 20px; padding: 13px 22px; border: 0; border-radius: 8px; background: #198754; color: white; font-size: 16px; cursor: pointer; }
-        .report-success { text-align: center; color: #176b45; padding: 20px; }
-        .report-error { background: #fff0ed; color: #9b3325; padding: 11px; border-radius: 8px; margin: 12px 0; }
-        .report-back { display: inline-block; margin-top: 20px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report Waste Problems - EcoSmart</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.page-wrap{max-width:1000px;margin:35px auto;padding:20px}
+.panel{background:#fff;padding:28px;border-radius:15px;box-shadow:0 5px 22px rgba(0,0,0,.08);margin-bottom:28px}
+h1,h2{color:#176b45}.panel label{display:block;margin:16px 0 7px;font-weight:600}
+.panel input,.panel select,.panel textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5d1;border-radius:8px;font-size:15px}
+.panel textarea{min-height:110px;resize:vertical}.panel button{margin-top:18px;padding:12px 22px;border:0;border-radius:8px;background:#198754;color:#fff;font-size:16px;cursor:pointer}
+.success,.error{padding:12px 15px;border-radius:8px;margin:12px 0}.success{background:#eaf7ee;color:#176b45}.error{background:#fff0ed;color:#9b3325}
+.report-list{display:grid;gap:14px}.report-card{border:1px solid #e6eee9;border-radius:10px;padding:18px}
+.report-card h3{margin:0 0 10px;color:#176b45}.report-meta{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:8px}
+.report-meta p,.report-description{margin:0;line-height:1.5;color:#45564d}.status{display:inline-block;padding:5px 10px;border-radius:20px;background:#edf4ef;color:#315b40;font-weight:600;font-size:14px}
+.empty-state{padding:22px;background:#f7faf8;border-radius:10px;color:#60756a}
+@media(max-width:600px){.page-wrap{padding:18px 6%}.panel{padding:20px}}
+</style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="logo">♻️ EcoSmart</div>
-        <div class="nav-links">
-            <a href="/dashboard">Dashboard</a>
-            <a href="/logout">Sign Out</a>
-        </div>
-    </nav>
-
-    <main class="report-wrap">
-        <section class="report-panel">
-            {% if submitted %}
-                <div class="report-success">
-                    <h1>✅ Report Submitted!</h1>
-                    <p>Thank you for helping keep the environment clean. Your report has been saved.</p>
-                    <a href="/my-reports" class="primary-btn report-back">View My Reports</a>
-                    <a href="/dashboard" class="report-back">Back to Dashboard</a>
-                </div>
-            {% else %}
-                <h1>🚨 Report a Waste Problem</h1>
-                <p>Tell us about overflowing bins, illegal dumping or other waste issues.</p>
-                {% if error %}<p class="report-error" role="alert">{{ error }}</p>{% endif %}
-                <form method="POST">
-                    <label for="location">Problem Location</label>
-                    <input type="text" id="location" name="location" placeholder="Enter area, street or PIN code" required>
-
-                    <label for="problem_type">Problem Type</label>
-                    <select id="problem_type" name="problem_type" required>
-                        <option value="">Select a problem</option>
-                        <option>Overflowing garbage bin</option>
-                        <option>Illegal waste dumping</option>
-                        <option>Uncollected waste</option>
-                        <option>Other</option>
-                    </select>
-
-                    <label for="description">Description</label>
-                    <textarea id="description" name="description" placeholder="Describe the problem..." required></textarea>
-
-                    <button type="submit">Submit Report</button>
-                </form>
-            {% endif %}
-        </section>
-    </main>
+<nav class="navbar"><div class="logo">♻️ EcoSmart</div><div class="nav-links"><a href="/dashboard">Dashboard</a><a href="/logout">Sign Out</a></div></nav>
+<main class="page-wrap">
+<section class="panel">
+<h1>🚨 Report a Waste Problem</h1>
+<p>Tell us about overflowing bins, illegal dumping or other waste issues.</p>
+{% if submitted %}<p class="success" role="status">✅ Your report has been submitted successfully. You can track its status below.</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="POST">
+<label for="location">Problem Location</label>
+<input type="text" id="location" name="location" placeholder="Enter area, street or PIN code" required>
+<label for="problem_type">Problem Type</label>
+<select id="problem_type" name="problem_type" required>
+<option value="">Select a problem</option><option>Overflowing garbage bin</option><option>Illegal waste dumping</option><option>Uncollected waste</option><option>Other</option>
+</select>
+<label for="description">Description</label>
+<textarea id="description" name="description" placeholder="Describe the problem..." required></textarea>
+<button type="submit">Submit Report</button>
+</form>
+</section>
+<section class="panel" id="my-reports">
+<h2>📋 My Reports</h2>
+<p>View the waste problems you have reported and check their latest status.</p>
+{% if reports %}
+<div class="report-list">
+{% for report in reports %}
+<article class="report-card">
+<h3>Report #{{ report.id }} — {{ report.problem_type }}</h3>
+<div class="report-meta"><p><strong>Location:</strong> {{ report.location }}</p><p><strong>Status:</strong> <span class="status">{{ report.status or 'Submitted' }}</span></p></div>
+<p class="report-description"><strong>Description:</strong> {{ report.description }}</p>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><p>You have not submitted any waste problem reports yet. Your reports will appear here after submission.</p></div>
+{% endif %}
+</section>
+</main>
 </body>
 </html>
