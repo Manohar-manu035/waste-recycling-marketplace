@@ -64,6 +64,7 @@
         <a href="#my-offers">My Purchase Offers</a>
         {% endif %}
         <a href="#collections">Collections</a>
+        <a href="{{ url_for('pickup_tracking') }}">Pickup Tracking</a>
         {% if role in ['seller', 'both'] %}<a href="{{ url_for('classify') }}">Smart Waste Value & Offer Advisor</a>{% endif %}
     </nav>
 
