@@ -19,7 +19,7 @@
 <h2>Create Your EcoSmart Account</h2>
 <p>Join the recycling marketplace as a material seller, recycler/buyer, or both.</p>
 {% if error %}<div class="error">{{ error }}</div>{% endif %}
-<form method="POST">
+<form method="POST"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 <label for="name">Full name</label>
 <input id="name" type="text" name="name" maxlength="80" placeholder="Your name" required>
 <label for="email">Email address</label>
