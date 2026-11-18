@@ -246,11 +246,30 @@ def update_role():
         return redirect(url_for("dashboard"))
 
     conn = get_db()
-    conn.execute("UPDATE users SET role = ? WHERE id = ?", (new_role, session["user_id"]))
+    user_id = session["user_id"]
+    has_seller_activity = conn.execute(
+        "SELECT 1 FROM marketplace_listings WHERE seller_id = ? LIMIT 1",
+        (user_id,)
+    ).fetchone() is not None
+    has_buyer_activity = conn.execute(
+        "SELECT 1 FROM marketplace_offers WHERE buyer_id = ? LIMIT 1",
+        (user_id,)
+    ).fetchone() is not None
+
+    # Keep both workspaces available when this account already has activity
+    # that would otherwise become inaccessible after a one-sided role change.
+    effective_role = new_role
+    if (new_role == "seller" and has_buyer_activity) or (new_role == "recycler" and has_seller_activity):
+        effective_role = "both"
+
+    conn.execute("UPDATE users SET role = ? WHERE id = ?", (effective_role, user_id))
     conn.commit()
     conn.close()
-    session["user_role"] = new_role
-    flash("Account type updated. Your dashboard now shows the correct features.")
+    session["user_role"] = effective_role
+    if effective_role != new_role:
+        flash("This account already has activity on both sides of the marketplace. Both seller and buyer features have been kept available.")
+    else:
+        flash("Account type updated. Your dashboard now shows the correct features.")
     return redirect(url_for("dashboard"))
 
 
