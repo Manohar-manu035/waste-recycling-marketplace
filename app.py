@@ -371,6 +371,30 @@ def marketplace():
             flash("Your offer has been sent to the seller.")
             return redirect(url_for("marketplace"))
 
+        if action == "withdraw_listing":
+            listing_id = request.form.get("listing_id", type=int)
+            listing = conn.execute(
+                "SELECT seller_id, status FROM marketplace_listings WHERE id = ?",
+                (listing_id,)
+            ).fetchone()
+            if not listing or listing["seller_id"] != user_id or listing["status"] != "Available":
+                conn.close()
+                flash("You can withdraw only your own available listings.")
+                return redirect(url_for("marketplace") + "#my-listings")
+
+            conn.execute(
+                "UPDATE marketplace_listings SET status = 'Withdrawn' WHERE id = ?",
+                (listing_id,)
+            )
+            conn.execute(
+                "UPDATE marketplace_offers SET status = 'Rejected' WHERE listing_id = ? AND status = 'Pending'",
+                (listing_id,)
+            )
+            conn.commit()
+            conn.close()
+            flash("Your listing has been withdrawn. Any pending offers were closed.")
+            return redirect(url_for("marketplace") + "#my-listings")
+
         if action == "accept_offer":
             offer_id = request.form.get("offer_id", type=int)
             offer = conn.execute("""
