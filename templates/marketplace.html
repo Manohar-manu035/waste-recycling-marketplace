@@ -90,6 +90,7 @@
             <p><strong>Seller:</strong> {{ listing.seller_display_name or listing.seller_name }}</p>
             <p><strong>Area:</strong> {{ listing.location }}</p>
             <p class="price">{% if listing.expected_price == 0 %}Free / Open to offers{% else %}₹{{ "%.2f"|format(listing.expected_price) }}{% endif %}</p>
+            <p><a class="secondary-btn" href="{{ url_for('listing_details', listing_id=listing.id) }}">View Full Details</a></p>
 
             {% if listing.seller_id != current_user_id and role in ['recycler', 'both'] %}
             <div class="offer-box">
