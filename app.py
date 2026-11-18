@@ -4,6 +4,7 @@ import os
 import hmac
 import uuid
 import re
+import math
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -266,16 +267,33 @@ def marketplace():
             description = request.form.get("description", "").strip()
             try:
                 expected_price = float(request.form.get("expected_price", "0"))
-                if expected_price < 0:
+                if not math.isfinite(expected_price) or expected_price < 0 or expected_price > 100000000:
                     raise ValueError
-            except ValueError:
+            except (TypeError, ValueError):
                 conn.close()
-                flash("Enter a valid expected price.")
+                flash("Enter a valid expected price between ₹0 and ₹10 crore.")
                 return redirect(url_for("marketplace"))
 
+            quantity_match = re.fullmatch(
+                r"(\\d+(?:\\.\\d{1,2})?)\\s*(kg|kgs|kilograms?|g|grams?|tonnes?|tons?|t)",
+                quantity.lower()
+            )
+            allowed_categories = {"Plastic", "Paper and cardboard", "Metal", "Glass", "E-waste", "Textiles", "Other"}
             if not all([item_name, category, quantity, location]):
                 conn.close()
                 flash("Please complete all required listing fields.")
+                return redirect(url_for("marketplace"))
+            if len(item_name) > 100 or len(location) > 120 or len(description) > 500:
+                conn.close()
+                flash("Please keep the material name, location and description within the displayed character limits.")
+                return redirect(url_for("marketplace"))
+            if category not in allowed_categories:
+                conn.close()
+                flash("Please choose a valid material category.")
+                return redirect(url_for("marketplace"))
+            if not quantity_match or float(quantity_match.group(1)) <= 0 or float(quantity_match.group(1)) > 100000:
+                conn.close()
+                flash("Enter a quantity greater than 0 and up to 100,000 using kg, g or tonnes (example: 20 kg).")
                 return redirect(url_for("marketplace"))
 
             seller = conn.execute("SELECT name, email FROM users WHERE id = ?", (user_id,)).fetchone()
@@ -301,11 +319,15 @@ def marketplace():
             message = request.form.get("message", "").strip()
             try:
                 offer_price = float(request.form.get("offer_price", ""))
-                if offer_price < 0:
+                if not math.isfinite(offer_price) or offer_price <= 0 or offer_price > 100000000:
                     raise ValueError
-            except ValueError:
+            except (TypeError, ValueError):
                 conn.close()
-                flash("Enter a valid offer amount.")
+                flash("Enter an offer greater than ₹0 and no more than ₹10 crore.")
+                return redirect(url_for("marketplace"))
+            if len(message) > 250:
+                conn.close()
+                flash("Keep your offer message within 250 characters.")
                 return redirect(url_for("marketplace"))
 
             listing = conn.execute(
