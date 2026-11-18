@@ -405,10 +405,15 @@ def marketplace():
                 conn.close()
                 flash("You cannot update this collection.")
                 return redirect(url_for("marketplace") + "#collections")
-            if new_status in {"On the way", "Arrived", "Collected"}:
-                if user_id != collection["buyer_id"] or collection["status"] not in {"Scheduled", "On the way", "Arrived"}:
+            required_previous_status = {
+                "On the way": "Scheduled",
+                "Arrived": "On the way",
+                "Collected": "Arrived"
+            }
+            if new_status in required_previous_status:
+                if user_id != collection["buyer_id"] or collection["status"] != required_previous_status[new_status]:
                     conn.close()
-                    flash("Only the selected buyer can update the pickup journey.")
+                    flash("The selected buyer must update pickup steps in order.")
                     return redirect(url_for("marketplace") + "#collections")
             if new_status == "Completed":
                 if user_id != collection["seller_id"] or collection["status"] != "Collected":
