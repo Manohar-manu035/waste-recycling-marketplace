@@ -61,7 +61,7 @@
         {% if collection.notes %}<p><strong>Notes:</strong> {{ collection.notes }}</p>{% endif %}
       {% else %}
         <p>The pickup date, time and location have not been agreed yet.</p>
-        <form method="POST" action="{{ url_for('marketplace') }}">
+        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
           <input type="hidden" name="action" value="schedule_collection">
           <input type="hidden" name="collection_id" value="{{ collection.id }}">
           <label>Agreed pickup date</label><input type="date" name="collection_date" required>
@@ -85,13 +85,13 @@
         {% endfor %}
       </div>
       {% if collection.status == 'Scheduled' and current_user_id == collection.buyer_id %}
-        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="On the way">Mark: On the way</button></form>
+        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="On the way">Mark: On the way</button></form>
       {% elif collection.status == 'On the way' and current_user_id == collection.buyer_id %}
-        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="Arrived">Mark: Arrived</button></form>
+        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="Arrived">Mark: Arrived</button></form>
       {% elif collection.status == 'Arrived' and current_user_id == collection.buyer_id %}
-        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="Collected">Mark: Collected</button></form>
+        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="Collected">Mark: Collected</button></form>
       {% elif collection.status == 'Collected' and current_user_id == collection.seller_id %}
-        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="Completed">Confirm completion</button></form>
+        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="Completed">Confirm completion</button></form>
       {% endif %}
       <p style="margin-top:14px;color:#63756b;font-size:14px">Map directions use the agreed pickup location; this page does not provide live GPS tracking.</p>
     </section>
