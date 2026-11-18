@@ -699,6 +699,30 @@ def marketplace():
     )
 
 
+@app.route("/listing/<int:listing_id>")
+@login_required
+def listing_details(listing_id):
+    conn = get_db()
+    listing = conn.execute("""
+        SELECT l.*, u.name AS seller_display_name
+        FROM marketplace_listings l
+        LEFT JOIN users u ON u.id = l.seller_id
+        WHERE l.id = ? AND l.status = 'Available'
+    """, (listing_id,)).fetchone()
+    conn.close()
+
+    if not listing:
+        flash("This listing is no longer available.")
+        return redirect(url_for("marketplace"))
+
+    return render_template(
+        "listing_details.html",
+        listing=listing,
+        current_user_id=session["user_id"],
+        role=session.get("user_role", "both")
+    )
+
+
 
 @app.route("/pickup-tracking", methods=["GET"])
 @login_required
