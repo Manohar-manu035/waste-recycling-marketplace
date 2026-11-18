@@ -49,7 +49,7 @@
       <div class="offer-box">
         <h2>Make an Offer</h2>
         <p>Enter the amount you are offering for this listing. The seller will review it.</p>
-        <form method="POST" action="{{ url_for('marketplace') }}">
+        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
           <input type="hidden" name="action" value="make_offer">
           <input type="hidden" name="listing_id" value="{{ listing.id }}">
           <label for="offer_price">Your offer amount (₹)</label>
