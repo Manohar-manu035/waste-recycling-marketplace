@@ -14,7 +14,7 @@
 </style>
 </head>
 <body>
-<nav class="navbar"><div class="logo">♻️ EcoSmart</div><div class="nav-links"><a href="/">Home</a><a href="/marketplace">Marketplace</a><form method="POST" action="/logout" style="display:inline;margin:0"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button type="submit" class="nav-link-button">Sign Out</button></form></div></nav>
+<nav class="navbar"><div class="logo">♻️ EcoSmart</div><div class="nav-links"><a href="/">Home</a><a href="/marketplace">Marketplace</a><form method="POST" action="/logout" style="display:inline;margin:0"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button type="submit" style="background:none;border:0;padding:0;color:#173b2b;margin-left:25px;font:inherit;cursor:pointer">Sign Out</button></form></div></nav>
 
 <section class="dashboard-intro">
 <h1>Welcome, {{ user_name }} 🌱</h1>
