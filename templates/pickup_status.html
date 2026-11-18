@@ -44,7 +44,7 @@
             <p style="margin-top:10px;">
                 <strong>Status:</strong> {{ request[5] }}
             </p>
-            <form action="{{ url_for('update_pickup_status', request_id=request[0]) }}" method="POST" style="margin-top:15px;">
+            <form action="{{ url_for('update_pickup_status', request_id=request[0]) }}" method="POST" style="margin-top:15px;"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
     <select name="status">
         <option value="Pending" {% if request[5] == "Pending" %}selected{% endif %}>Pending</option>
         <option value="Assigned" {% if request[5] == "Assigned" %}selected{% endif %}>Assigned</option>
