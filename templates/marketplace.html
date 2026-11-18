@@ -18,6 +18,7 @@
 .wide{grid-column:1/-1}
 .listings{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}
 .listing h3,.panel h2,.panel h3{color:#176b45}
+.listing-photo{width:100%;height:190px;object-fit:cover;border-radius:10px;margin-bottom:10px}
 .price{font-size:23px;font-weight:bold;color:#176b45;margin:12px 0}
 .muted{color:#63756b;line-height:1.5}
 .notice{background:#fff7df;padding:12px;border-radius:8px;margin:12px 0}
@@ -83,6 +84,7 @@
         <div class="listings">
           {% for listing in listings %}
           <article class="listing">
+            {% if listing.image_filename %}<img class="listing-photo" src="{{ url_for('uploaded_file', filename=listing.image_filename) }}" alt="Photo of {{ listing.item_name }}">{% endif %}
             <span class="pill">{{ listing.category }}</span>
             <h3 style="margin-top:12px">{{ listing.item_name }}</h3>
             <p class="muted">{{ listing.description or "No extra description provided." }}</p>
@@ -121,7 +123,7 @@
       <h2>＋ List Recyclable Material</h2>
       <p class="muted" style="margin:8px 0 18px">Add the material you want to sell or give for reuse. Buyers can send offers directly to you.</p>
       {% if role in ['seller', 'both'] %}
-      <form method="POST" class="market-form">
+      <form method="POST" enctype="multipart/form-data" class="market-form">
         <input type="hidden" name="action" value="create_listing">
         <div><label for="item_name">Material name *</label><input id="item_name" name="item_name" maxlength="100" placeholder="e.g. Clean cardboard boxes" required></div>
         <div><label for="category">Material category *</label><select id="category" name="category" required><option value="">Choose category</option><option>Plastic</option><option>Paper and cardboard</option><option>Metal</option><option>Glass</option><option>E-waste</option><option>Textiles</option><option>Other</option></select></div>
@@ -129,6 +131,7 @@
         <div><label for="expected_price">Expected price (₹)</label><input id="expected_price" name="expected_price" type="number" min="0" step="0.01" value="0" required></div>
         <div><label for="location">Area / locality *</label><input id="location" name="location" maxlength="120" placeholder="Enter area only, not your home address" required></div>
         <div class="wide"><label for="description">Material details</label><textarea id="description" name="description" rows="3" maxlength="500" placeholder="Condition, sorting, preferred collection arrangement..."></textarea></div>
+        <div class="wide"><label for="listing_image">Material photo (optional, JPG / PNG / WEBP, max 5 MB)</label><input id="listing_image" name="listing_image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></div>
         <div class="wide"><button type="submit" class="primary-btn" style="border:0;cursor:pointer">Publish Material Listing</button></div>
       </form>
       {% else %}
