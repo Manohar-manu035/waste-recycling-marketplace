@@ -134,6 +134,15 @@
           <h3>{{ listing.item_name }} <span class="pill">{{ listing.status }}</span></h3>
           <p><strong>Category:</strong> {{ listing.category }} · <strong>Quantity:</strong> {{ listing.quantity }}</p>
           <p><strong>Expected price:</strong> ₹{{ "%.2f"|format(listing.expected_price) }}</p>
+          {% if listing.status == 'Available' %}
+          <form method="POST" onsubmit="return confirm('Withdraw this listing? Buyers will no longer see it, and pending offers will be closed.');" style="margin:10px 0">
+            <input type="hidden" name="action" value="withdraw_listing">
+            <input type="hidden" name="listing_id" value="{{ listing.id }}">
+            <button class="secondary-btn" type="submit">Withdraw Listing</button>
+          </form>
+          {% elif listing.status == 'Withdrawn' %}
+          <p class="muted">This listing has been withdrawn and is no longer visible to buyers.</p>
+          {% endif %}
           {% set listing_offers = offers_by_listing[listing.id] %}
           <div class="offer-box">
             <strong>Buyer offers ({{ listing_offers|length }})</strong>
