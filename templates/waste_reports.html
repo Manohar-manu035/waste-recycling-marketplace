@@ -38,7 +38,7 @@
                     <p><strong>Description:</strong> {{ report[3] }}</p>
                     <p><strong>Current Status:</strong> <span class="report-status">{{ report[4] }}</span></p>
 
-                    <form class="status-form" action="/update_waste_report/{{ report[0] }}" method="POST">
+                    <form class="status-form" action="/update_waste_report/{{ report[0] }}" method="POST"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                         <label for="status-{{ report[0] }}"><strong>Update status:</strong></label>
                         <select id="status-{{ report[0] }}" name="status">
                             <option value="Submitted" {% if report[4] == "Submitted" %}selected{% endif %}>Submitted</option>
