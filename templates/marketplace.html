@@ -131,7 +131,7 @@
         <div><label for="expected_price">Expected price (₹)</label><input id="expected_price" name="expected_price" type="number" min="0" step="0.01" value="0" required></div>
         <div><label for="location">Area / locality *</label><input id="location" name="location" maxlength="120" placeholder="Enter area only, not your home address" required></div>
         <div class="wide"><label for="description">Material details</label><textarea id="description" name="description" rows="3" maxlength="500" placeholder="Condition, sorting, preferred collection arrangement..."></textarea></div>
-        <div class="wide"><label for="listing_image">Material photo (optional, JPG / PNG / WEBP, max 5 MB)</label><input id="listing_image" name="listing_image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></div>
+        <div class="wide"><label for="listing_image">Material photo (optional, JPG / PNG / WEBP, max 5 MB)</label><input id="listing_image" name="listing_image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><img id="listing-image-preview" alt="Selected material photo preview" style="display:none;max-width:100%;max-height:220px;object-fit:contain;margin-top:10px;border-radius:10px"></div>
         <div class="wide"><button type="submit" class="primary-btn" style="border:0;cursor:pointer">Publish Material Listing</button></div>
       </form>
       {% else %}
@@ -152,7 +152,7 @@
             {% if listing_offers|length == 0 %}
             <details style="margin:10px 0">
               <summary style="cursor:pointer;font-weight:600">Edit Listing Details</summary>
-              <form method="POST" style="margin-top:12px">
+              <form method="POST" enctype="multipart/form-data" style="margin-top:12px">
                 <input type="hidden" name="action" value="edit_listing">
                 <input type="hidden" name="listing_id" value="{{ listing.id }}">
                 <div><label>Material name</label><input name="item_name" maxlength="100" value="{{ listing.item_name }}" required></div>
@@ -167,6 +167,11 @@
                 <div><label>Expected price (₹)</label><input name="expected_price" type="number" min="0" max="100000000" step="0.01" value="{{ listing.expected_price }}" required></div>
                 <div><label>Area / locality</label><input name="location" maxlength="120" value="{{ listing.location }}" required></div>
                 <div><label>Material details</label><textarea name="description" rows="3" maxlength="500">{{ listing.description or '' }}</textarea></div>
+                <div class="wide"><label>Current material photo</label>
+                  <img id="edit-photo-preview-{{ listing.id }}" src="{% if listing.image_filename %}{{ url_for('uploaded_file', filename=listing.image_filename) }}{% endif %}" alt="Current material photo" style="display:{% if listing.image_filename %}block{% else %}none{% endif %};max-width:100%;max-height:180px;object-fit:contain;margin:8px 0;border-radius:10px">
+                  {% if listing.image_filename %}<label><input type="checkbox" name="remove_listing_image" value="yes" style="width:auto"> Remove current photo</label>{% endif %}
+                  <label>Replace photo (optional, JPG / PNG / WEBP, max 5 MB)</label><input type="file" name="listing_image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-preview-target="edit-photo-preview-{{ listing.id }}">
+                </div>
                 <button class="small-btn" type="submit">Save Changes</button>
               </form>
             </details>
@@ -250,5 +255,28 @@
       {% endif %}
     </section>
 </main>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll('input[type="file"][name="listing_image"]').forEach(function (input) {
+    input.addEventListener("change", function () {
+      const file = input.files && input.files[0];
+      const targetId = input.dataset.previewTarget || "listing-image-preview";
+      const preview = document.getElementById(targetId);
+      if (!preview) return;
+      if (file && file.type.startsWith("image/")) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+      }
+    });
+  });
+  document.querySelectorAll('input[name="remove_listing_image"]').forEach(function (checkbox) {
+    checkbox.addEventListener("change", function () {
+      const preview = checkbox.closest("form").querySelector("img");
+      if (preview && checkbox.checked) preview.style.display = "none";
+      else if (preview && preview.src) preview.style.display = "block";
+    });
+  });
+});
+</script>
 </body>
 </html>
