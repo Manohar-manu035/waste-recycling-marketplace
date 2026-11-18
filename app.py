@@ -371,6 +371,73 @@ def marketplace():
             flash("Your offer has been sent to the seller.")
             return redirect(url_for("marketplace"))
 
+        if action == "edit_listing":
+            listing_id = request.form.get("listing_id", type=int)
+            listing = conn.execute(
+                "SELECT seller_id, status FROM marketplace_listings WHERE id = ?",
+                (listing_id,)
+            ).fetchone()
+            if not listing or listing["seller_id"] != user_id or listing["status"] != "Available":
+                conn.close()
+                flash("You can edit only your own available listings.")
+                return redirect(url_for("marketplace") + "#my-listings")
+
+            existing_offers = conn.execute(
+                "SELECT id FROM marketplace_offers WHERE listing_id = ? LIMIT 1",
+                (listing_id,)
+            ).fetchone()
+            if existing_offers:
+                conn.close()
+                flash("This listing cannot be edited because a buyer has already sent an offer.")
+                return redirect(url_for("marketplace") + "#my-listings")
+
+            item_name = request.form.get("item_name", "").strip()
+            category = request.form.get("category", "").strip()
+            quantity = request.form.get("quantity", "").strip()
+            location = request.form.get("location", "").strip()
+            description = request.form.get("description", "").strip()
+            try:
+                expected_price = float(request.form.get("expected_price", "0"))
+                if not math.isfinite(expected_price) or expected_price < 0 or expected_price > 100000000:
+                    raise ValueError
+            except (TypeError, ValueError):
+                conn.close()
+                flash("Enter a valid expected price between ₹0 and ₹10 crore.")
+                return redirect(url_for("marketplace") + "#my-listings")
+
+            quantity_match = re.fullmatch(
+                r"(\\d+(?:\\.\\d{1,2})?)\\s*(kg|kgs|kilograms?|g|grams?|tonnes?|tons?|t)",
+                quantity.lower()
+            )
+            allowed_categories = {"Plastic", "Paper and cardboard", "Metal", "Glass", "E-waste", "Textiles", "Other"}
+            if not all([item_name, category, quantity, location]):
+                conn.close()
+                flash("Please complete all required listing fields.")
+                return redirect(url_for("marketplace") + "#my-listings")
+            if len(item_name) > 100 or len(location) > 120 or len(description) > 500:
+                conn.close()
+                flash("Please keep the material name, location and description within the displayed character limits.")
+                return redirect(url_for("marketplace") + "#my-listings")
+            if category not in allowed_categories:
+                conn.close()
+                flash("Please choose a valid material category.")
+                return redirect(url_for("marketplace") + "#my-listings")
+            if not quantity_match or float(quantity_match.group(1)) <= 0 or float(quantity_match.group(1)) > 100000:
+                conn.close()
+                flash("Enter a quantity greater than 0 and up to 100,000 using kg, g or tonnes (example: 20 kg).")
+                return redirect(url_for("marketplace") + "#my-listings")
+
+            conn.execute("""
+                UPDATE marketplace_listings
+                SET item_name = ?, category = ?, quantity = ?, expected_price = ?,
+                    location = ?, description = ?
+                WHERE id = ? AND seller_id = ? AND status = 'Available'
+            """, (item_name, category, quantity, expected_price, location, description, listing_id, user_id))
+            conn.commit()
+            conn.close()
+            flash("Your listing details have been updated.")
+            return redirect(url_for("marketplace") + "#my-listings")
+
         if action == "withdraw_listing":
             listing_id = request.form.get("listing_id", type=int)
             listing = conn.execute(
