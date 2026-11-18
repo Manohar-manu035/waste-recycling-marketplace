@@ -809,6 +809,10 @@ def admin_dashboard():
     ).fetchone()[0]
     total_listings = conn.execute("SELECT COUNT(*) FROM marketplace_listings").fetchone()[0]
     total_offers = conn.execute("SELECT COUNT(*) FROM marketplace_offers").fetchone()[0]
+    active_listings = conn.execute("SELECT COUNT(*) FROM marketplace_listings WHERE status = 'Available'").fetchone()[0]
+    removed_listings = conn.execute("SELECT COUNT(*) FROM marketplace_listings WHERE status = 'Removed by Admin'").fetchone()[0]
+    pending_offers = conn.execute("SELECT COUNT(*) FROM marketplace_offers WHERE status = 'Pending'").fetchone()[0]
+    completed_deals = conn.execute("SELECT COUNT(*) FROM marketplace_collections WHERE status = 'Completed'").fetchone()[0]
     conn.close()
     return render_template(
         "admin_dashboard.html",
@@ -818,7 +822,11 @@ def admin_dashboard():
         pending_pickups=pending_pickups,
         open_reports=open_reports,
         total_listings=total_listings,
-        total_offers=total_offers
+        total_offers=total_offers,
+        active_listings=active_listings,
+        removed_listings=removed_listings,
+        pending_offers=pending_offers,
+        completed_deals=completed_deals
     )
 
 
