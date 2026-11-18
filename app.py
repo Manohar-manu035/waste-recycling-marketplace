@@ -844,16 +844,51 @@ def admin_users():
 def admin_listings():
     if not session.get("is_admin"):
         return redirect(url_for("admin_login"))
+    search_text = request.args.get("q", "").strip()[:100]
+    status_filter = request.args.get("status", "").strip()[:50]
+    category_filter = request.args.get("category", "").strip()[:80]
+
     conn = get_db()
-    rows = conn.execute("""
+    sql = """
         SELECT l.id, l.item_name, l.category, l.quantity, l.expected_price,
                l.location, l.status, u.name AS seller
         FROM marketplace_listings l
         LEFT JOIN users u ON u.id = l.seller_id
-        ORDER BY l.id DESC
-    """).fetchall()
+        WHERE 1 = 1
+    """
+    params = []
+    if search_text:
+        like_value = f"%{search_text}%"
+        sql += " AND (l.item_name LIKE ? OR l.category LIKE ? OR l.location LIKE ? OR u.name LIKE ?)"
+        params.extend([like_value, like_value, like_value, like_value])
+    if status_filter:
+        sql += " AND l.status = ?"
+        params.append(status_filter)
+    if category_filter:
+        sql += " AND l.category = ?"
+        params.append(category_filter)
+    sql += " ORDER BY l.id DESC"
+    rows = conn.execute(sql, params).fetchall()
+    categories = [row[0] for row in conn.execute(
+        "SELECT DISTINCT category FROM marketplace_listings WHERE category IS NOT NULL AND category != '' ORDER BY category"
+    ).fetchall()]
+    statuses = [row[0] for row in conn.execute(
+        "SELECT DISTINCT status FROM marketplace_listings WHERE status IS NOT NULL AND status != '' ORDER BY status"
+    ).fetchall()]
     conn.close()
-    return render_template("admin_records.html", title="Marketplace Listings", subtitle="Monitor recyclable materials listed by sellers. Available listings can be removed by the administrator if they are inappropriate or invalid.", records=[dict(row) for row in rows], columns=[("id", "Listing ID"), ("item_name", "Material"), ("category", "Category"), ("quantity", "Quantity"), ("expected_price", "Expected Price"), ("location", "Location"), ("seller", "Seller"), ("status", "Status")], empty_message="No marketplace listings yet.")
+    return render_template(
+        "admin_records.html",
+        title="Marketplace Listings",
+        subtitle="Search by material or seller, and filter listings by category or status.",
+        records=[dict(row) for row in rows],
+        columns=[("id", "Listing ID"), ("item_name", "Material"), ("category", "Category"), ("quantity", "Quantity"), ("expected_price", "Expected Price"), ("location", "Location"), ("seller", "Seller"), ("status", "Status")],
+        empty_message="No listings match these filters.",
+        search_text=search_text,
+        status_filter=status_filter,
+        category_filter=category_filter,
+        categories=categories,
+        statuses=statuses
+    )
 
 
 @app.route("/admin/listings/remove", methods=["POST"])
