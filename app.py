@@ -1313,4 +1313,4 @@ def update_pickup_status(request_id):
 
 if __name__ == "__main__":
     init_db()
-    app.run(debug=True)
+    app.run(debug=not IS_PRODUCTION)
