@@ -133,12 +133,17 @@ def init_db():
     conn.execute("""
         CREATE TABLE IF NOT EXISTS waste_reports (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER,
             location TEXT NOT NULL,
             problem_type TEXT NOT NULL,
             description TEXT NOT NULL,
-            status TEXT DEFAULT 'Submitted'
+            status TEXT DEFAULT 'Submitted',
+            FOREIGN KEY (user_id) REFERENCES users(id)
         )
     """)
+    report_columns = {row["name"] for row in conn.execute("PRAGMA table_info(waste_reports)")}
+    if "user_id" not in report_columns:
+        conn.execute("ALTER TABLE waste_reports ADD COLUMN user_id INTEGER")
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS recycling_centres (
@@ -565,6 +570,7 @@ def recycling_centers():
 
 
 @app.route("/report-problem", methods=["GET", "POST"])
+@login_required
 def report_problem():
     if request.method == "POST":
         location = request.form.get("location", "").strip()
@@ -575,14 +581,28 @@ def report_problem():
 
         conn = get_db()
         conn.execute("""
-            INSERT INTO waste_reports (location, problem_type, description)
-            VALUES (?, ?, ?)
-        """, (location, problem_type, description))
+            INSERT INTO waste_reports (user_id, location, problem_type, description)
+            VALUES (?, ?, ?, ?)
+        """, (session["user_id"], location, problem_type, description))
         conn.commit()
         conn.close()
         return render_template("report_problem.html", submitted=True)
 
     return render_template("report_problem.html", submitted=False)
+
+
+@app.route("/my-reports")
+@login_required
+def my_reports():
+    conn = get_db()
+    reports = conn.execute("""
+        SELECT id, location, problem_type, description, status
+        FROM waste_reports
+        WHERE user_id = ?
+        ORDER BY id DESC
+    """, (session["user_id"],)).fetchall()
+    conn.close()
+    return render_template("my_waste_reports.html", reports=reports)
 
 
 @app.route("/waste-reports")
