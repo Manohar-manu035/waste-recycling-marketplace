@@ -9,11 +9,24 @@ from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("ECOSMART_SECRET_KEY") or os.urandom(32)
-app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB upload limit
+IS_PRODUCTION = os.environ.get("ECOSMART_ENV", "development").lower() == "production"
+SECRET_KEY = os.environ.get("ECOSMART_SECRET_KEY")
 
-ADMIN_EMAIL = os.environ.get("ECOSMART_ADMIN_EMAIL", "admin@ecosmart.com")
-ADMIN_PASSWORD = os.environ.get("ECOSMART_ADMIN_PASSWORD", "EcoSmart@123")
+# Local demo defaults keep the existing admin login working.
+# Production must provide its own secret key and administrator credentials.
+if IS_PRODUCTION and not SECRET_KEY:
+    raise RuntimeError("Set ECOSMART_SECRET_KEY before starting EcoSmart in production.")
+
+app.secret_key = SECRET_KEY or os.urandom(32)
+app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB upload limit
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = IS_PRODUCTION
+
+ADMIN_EMAIL = os.environ.get("ECOSMART_ADMIN_EMAIL", "" if IS_PRODUCTION else "admin@ecosmart.com").strip().lower()
+ADMIN_PASSWORD = os.environ.get("ECOSMART_ADMIN_PASSWORD", "" if IS_PRODUCTION else "EcoSmart@123")
+if IS_PRODUCTION and (not ADMIN_EMAIL or len(ADMIN_PASSWORD) < 16):
+    raise RuntimeError("Production requires ECOSMART_ADMIN_EMAIL and an ECOSMART_ADMIN_PASSWORD of at least 16 characters.")
 DB_NAME = "database.db"
 
 
@@ -669,7 +682,7 @@ def update_waste_report(report_id):
 def admin_login():
     error = None
     if request.method == "POST":
-        email = request.form.get("email", "").strip()
+        email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
         if ADMIN_EMAIL and ADMIN_PASSWORD and hmac.compare_digest(email, ADMIN_EMAIL) and hmac.compare_digest(password, ADMIN_PASSWORD):
             session["is_admin"] = True
