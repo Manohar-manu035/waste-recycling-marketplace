@@ -406,7 +406,7 @@ def marketplace():
                 return redirect(url_for("marketplace") + "#my-listings")
 
             quantity_match = re.fullmatch(
-                r"(\\d+(?:\\.\\d{1,2})?)\\s*(kg|kgs|kilograms?|g|grams?|tonnes?|tons?|t)",
+                r"(\d+(?:\.\d{1,2})?)\s*(kg|kgs|kilograms?|g|grams?|tonnes?|tons?|t)",
                 quantity.lower()
             )
             allowed_categories = {"Plastic", "Paper and cardboard", "Metal", "Glass", "E-waste", "Textiles", "Other"}
