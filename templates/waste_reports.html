@@ -21,7 +21,7 @@
         <div class="logo">♻️ EcoSmart</div>
         <div class="nav-links">
             <a href="/admin">Admin Dashboard</a>
-            <a href="/admin-logout">Logout</a>
+            <form method="POST" action="/admin-logout" style="display:inline;margin:0"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button type="submit" class="nav-link-button">Logout</button></form>
         </div>
     </nav>
 
