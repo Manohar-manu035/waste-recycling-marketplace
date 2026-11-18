@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pickup Tracking | EcoSmart</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.tracking-wrap{max-width:1100px;margin:32px auto;padding:0 18px 50px}
+.tracking-hero{background:linear-gradient(120deg,#e0f4e7,#f8fff9);padding:28px;border-radius:16px;margin-bottom:24px}
+.tracking-hero h1,.tracking-card h2{color:#176b45}
+.tracking-card{background:#fff;padding:22px;border-radius:14px;box-shadow:0 3px 14px rgba(0,0,0,.07);margin-bottom:20px}
+.tracking-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.detail{background:#f5faf6;padding:14px;border-radius:10px;overflow-wrap:anywhere}
+.detail strong{display:block;color:#176b45;margin-bottom:5px}
+.status{display:inline-block;padding:6px 12px;border-radius:20px;background:#e8f7ec;color:#176b45;font-weight:700}
+.tracking-card input,.tracking-card textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5d1;border-radius:8px;font:inherit;margin:5px 0 12px}
+.action-btn{border:0;border-radius:8px;padding:10px 15px;background:#238b57;color:white;font-weight:700;cursor:pointer}
+.map-link{display:inline-block;padding:10px 14px;background:#e5f2e9;color:#176b45;border-radius:8px;text-decoration:none;font-weight:700}
+.progress{line-height:1.9;color:#52685c}
+.empty{padding:22px;background:#f5faf6;border-radius:10px;color:#63756b}
+@media(max-width:600px){.tracking-wrap{padding:0 12px 35px}.tracking-card{padding:16px}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="logo">♻️ EcoSmart</div>
+  <div class="nav-links"><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('marketplace') }}">Marketplace</a><a href="{{ url_for('logout') }}">Sign Out</a></div>
+</nav>
+<main class="tracking-wrap">
+  <section class="tracking-hero">
+    <h1>🚚 Pickup Tracking</h1>
+    <p>View pickup arrangements, agreed contacts, location and collection progress for your accepted marketplace deals.</p>
+    <p>Welcome, {{ user_name }}</p>
+  </section>
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}{% for message in messages %}<p class="detail">{{ message }}</p>{% endfor %}{% endif %}
+  {% endwith %}
+  {% if collections %}
+    {% for collection in collections %}
+    <section class="tracking-card">
+      <h2>{{ collection.item_name }}</h2>
+      <p><span class="status">{{ collection.status }}</span></p>
+      <div class="tracking-grid" style="margin:16px 0">
+        <div class="detail"><strong>Material</strong>{{ collection.category }} · {{ collection.quantity }}</div>
+        <div class="detail"><strong>Accepted offer</strong>₹{{ "%.2f"|format(collection.offer_price) }}</div>
+        <div class="detail"><strong>Seller</strong>{{ collection.seller_name }}<br>{{ collection.seller_email }}<br>{{ collection.seller_phone or "Phone not added" }}</div>
+        <div class="detail"><strong>Buyer / Recycler</strong>{{ collection.buyer_name }}<br>{{ collection.buyer_email }}<br>{{ collection.buyer_phone or "Phone not added" }}</div>
+      </div>
+      <h3>Pickup arrangement</h3>
+      {% if collection.collection_date and collection.collection_location %}
+        <p><strong>Date:</strong> {{ collection.collection_date }} &nbsp; <strong>Time:</strong> {{ collection.collection_time or "Not set" }}</p>
+        <p><strong>Agreed location:</strong> {{ collection.collection_location }}</p>
+        <p><a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination={{ collection.collection_location|urlencode }}" target="_blank" rel="noopener">Open directions in Google Maps</a></p>
+        <iframe title="Agreed pickup location map" width="100%" height="240" style="border:0;border-radius:10px" loading="lazy" src="https://maps.google.com/maps?q={{ collection.collection_location|urlencode }}&output=embed"></iframe>
+        {% if collection.notes %}<p><strong>Notes:</strong> {{ collection.notes }}</p>{% endif %}
+      {% else %}
+        <p>The pickup date, time and location have not been agreed yet.</p>
+        <form method="POST" action="{{ url_for('marketplace') }}">
+          <input type="hidden" name="action" value="schedule_collection">
+          <input type="hidden" name="collection_id" value="{{ collection.id }}">
+          <label>Agreed pickup date</label><input type="date" name="collection_date" required>
+          <label>Agreed pickup time</label><input type="time" name="collection_time" required>
+          <label>Agreed public pickup point / area</label><input type="text" name="collection_location" maxlength="160" placeholder="Enter the agreed public pickup point" required>
+          <label>Notes (optional)</label><textarea name="notes" rows="2" maxlength="300"></textarea>
+          <button class="action-btn" type="submit">Save Pickup Details</button>
+        </form>
+      {% endif %}
+      <h3 style="margin-top:18px">Pickup progress</h3>
+      <p class="progress">Offer accepted → Scheduled → On the way → Arrived → Collected → Completed</p>
+      {% if collection.status == 'Scheduled' and current_user_id == collection.buyer_id %}
+        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="On the way">Mark: On the way</button></form>
+      {% elif collection.status == 'On the way' and current_user_id == collection.buyer_id %}
+        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="Arrived">Mark: Arrived</button></form>
+      {% elif collection.status == 'Arrived' and current_user_id == collection.buyer_id %}
+        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="Collected">Mark: Collected</button></form>
+      {% elif collection.status == 'Collected' and current_user_id == collection.seller_id %}
+        <form method="POST" action="{{ url_for('marketplace') }}"><input type="hidden" name="action" value="update_collection"><input type="hidden" name="collection_id" value="{{ collection.id }}"><button class="action-btn" name="status" value="Completed">Confirm completion</button></form>
+      {% endif %}
+      <p style="margin-top:14px;color:#63756b;font-size:14px">Map directions use the agreed pickup location; this page does not provide live GPS tracking.</p>
+    </section>
+    {% endfor %}
+  {% else %}
+    <div class="empty">No accepted pickups are linked to your account yet. Once a seller accepts one of your offers, the pickup will appear here.</div>
+  {% endif %}
+</main>
+</body>
+</html>
