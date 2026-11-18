@@ -31,7 +31,7 @@
 <div class="card" style="max-width:620px">
 <h3>Account type</h3>
 <p>Choose the role for this account. The marketplace options will update after saving.</p>
-<form method="POST" action="/update-role" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+<form method="POST" action="/update-role" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 <select name="role" required style="padding:11px;border:1px solid #cbd5d1;border-radius:8px;font:inherit;min-width:220px">
 <option value="seller" {% if role == 'seller' %}selected{% endif %}>Seller only</option>
 <option value="recycler" {% if role == 'recycler' %}selected{% endif %}>Recycler / Buyer only</option>
