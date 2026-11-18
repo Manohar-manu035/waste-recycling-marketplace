@@ -578,6 +578,15 @@ def marketplace():
     search_text = request.args.get("q", "").strip()[:100]
     category_filter = request.args.get("category", "").strip()[:80]
     location_filter = request.args.get("location", "").strip()[:120]
+    sort_by = request.args.get("sort", "newest").strip()
+    allowed_sorts = {
+        "newest": "l.id DESC",
+        "oldest": "l.id ASC",
+        "price_low": "l.expected_price ASC, l.id DESC",
+        "price_high": "l.expected_price DESC, l.id DESC"
+    }
+    if sort_by not in allowed_sorts:
+        sort_by = "newest"
     min_price_text = request.args.get("min_price", "").strip()
     max_price_text = request.args.get("max_price", "").strip()
     min_price = None
@@ -623,7 +632,7 @@ def marketplace():
     if price_filter_valid and max_price is not None:
         listing_sql += " AND l.expected_price <= ?"
         listing_params.append(max_price)
-    listing_sql += " ORDER BY l.id DESC"
+    listing_sql += " ORDER BY " + allowed_sorts[sort_by]
     listings = conn.execute(listing_sql, listing_params).fetchall()
     listing_categories = [row[0] for row in conn.execute(
         "SELECT DISTINCT category FROM marketplace_listings WHERE status = 'Available' AND category IS NOT NULL AND category != '' ORDER BY category"
@@ -682,6 +691,7 @@ def marketplace():
         search_text=search_text,
         category_filter=category_filter,
         location_filter=location_filter,
+        sort_by=sort_by,
         min_price_text=min_price_text,
         max_price_text=max_price_text,
         listing_categories=listing_categories,
