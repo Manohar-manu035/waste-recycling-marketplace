@@ -63,25 +63,36 @@
                 {% if matching_offers %}
                     {% if recommended_offer %}
                     <div style="background:#e8f7ec;padding:15px;border-radius:10px;margin:14px 0;">
-                        <strong>Suggested offer to review</strong>
+                        <strong>⭐ Best comparable offer to review</strong>
                         <p style="margin-top:8px;">Buyer: <strong>{{ recommended_offer.buyer_name }}</strong></p>
-                        <p>Offer: <strong>₹{{ "%.2f"|format(recommended_offer.offer_price) }}</strong></p>
-                        {% if recommended_offer.offer_per_kg is not none %}<p>Comparable rate: <strong>₹{{ "%.2f"|format(recommended_offer.offer_per_kg) }} per kg</strong></p>{% else %}<p>Per-kg comparison is unavailable because the listing quantity does not have a recognised weight unit.</p>{% endif %}
+                        <p>Total offer: <strong>₹{{ "%.2f"|format(recommended_offer.offer_price) }}</strong></p>
+                        {% if recommended_offer.offer_per_kg is not none %}
+                        <p>Offer rate: <strong>₹{{ "%.2f"|format(recommended_offer.offer_per_kg) }} per kg</strong></p>
+                        <p>Reason: This buyer offers the highest amount per kg among the matching offers.</p>
+                        {% else %}
+                        <p>Reason: A per-kg comparison is unavailable, so this is the highest total offer among the matching offers.</p>
+                        {% endif %}
                         <p>Listing: {{ recommended_offer.item_name }} ({{ recommended_offer.listing_quantity }})</p>
-                        <p style="margin-top:8px;">{% if recommended_offer.is_best_comparable %}This is the strongest comparable offer per kg among matching listings. {% else %}A per-kg comparison was not possible, so this is the highest total offer. {% endif %}Review the buyer's details and collection arrangement before deciding.</p>
+                        <p style="margin-top:8px;">This is a suggestion only. Review the buyer's details and collection arrangement before accepting.</p>
                     </div>
                     {% endif %}
 
-                    <h4 style="margin:16px 0 8px;">Offer comparison</h4>
+                    <h4 style="margin:16px 0 8px;">Compare all pending offers</h4>
                     {% for offer in matching_offers %}
-                    <div style="border:1px solid #dce8df;border-radius:9px;padding:12px;margin:9px 0;">
-                        <p><strong>{{ offer.buyer_name }}</strong> — ₹{{ "%.2f"|format(offer.offer_price) }}</p>
-                        <p style="font-size:14px;">{{ offer.item_name }} · {{ offer.listing_quantity }}</p>
+                    <div style="border:1px solid {% if recommended_offer and offer.offer_id == recommended_offer.offer_id %}#2e7d32{% else %}#dce8df{% endif %};border-radius:9px;padding:12px;margin:9px 0;">
+                        <p><strong>{{ offer.buyer_name }}</strong>{% if recommended_offer and offer.offer_id == recommended_offer.offer_id %} — ⭐ Suggested{% endif %}</p>
+                        <p>Total offer: <strong>₹{{ "%.2f"|format(offer.offer_price) }}</strong></p>
+                        {% if offer.offer_per_kg is not none %}
+                        <p>Rate per kg: <strong>₹{{ "%.2f"|format(offer.offer_per_kg) }}</strong></p>
+                        {% else %}
+                        <p>Rate per kg: Not available (listing quantity must include a recognised weight unit such as kg, g or tonnes)</p>
+                        {% endif %}
+                        <p style="font-size:14px;">Material: {{ offer.item_name }} · Quantity: {{ offer.listing_quantity }}</p>
                         {% if offer.message %}<p style="font-size:14px;">Message: {{ offer.message }}</p>{% endif %}
                         <p style="font-size:13px;color:#63756b;">Offer status: {{ offer.status }}</p>
                     </div>
                     {% endfor %}
-                    <p style="font-size:13px;color:#63756b;">The suggested offer is based on the highest pending total offer, not a guarantee of the best deal. Compare collection costs, timing, buyer details and material condition yourself. The sample estimated value above is only a guide and may not match a listing with a different quantity.</p>
+                    <p style="font-size:13px;color:#63756b;">The suggestion compares the offer amount per kg when the listing quantity can be understood. If that is not possible, it compares total offer amounts. Consider collection costs, timing, buyer details and material condition before accepting. The sample estimated value above is only a guide, not a live market quotation.</p>
                 {% else %}
                     <div style="background:#f5faf6;padding:14px;border-radius:9px;margin-top:12px;">
                         <strong>No matching pending offers found.</strong>
