@@ -70,6 +70,14 @@
 
     <section id="browse">
         <h2 class="section-title">♻️ Available Recyclable Materials</h2>
+        <form method="GET" action="{{ url_for('marketplace') }}" class="panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end">
+          <div><label for="browse-search">Search material name</label><input id="browse-search" type="search" name="q" value="{{ search_text }}" maxlength="100" placeholder="e.g. cardboard" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5d1;border-radius:8px"></div>
+          <div><label for="browse-category">Category</label><select id="browse-category" name="category" style="width:100%;padding:10px;border:1px solid #cbd5d1;border-radius:8px"><option value="">All categories</option>{% for category in listing_categories %}<option value="{{ category }}" {% if category_filter == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select></div>
+          <div><label for="browse-location">Location</label><select id="browse-location" name="location" style="width:100%;padding:10px;border:1px solid #cbd5d1;border-radius:8px"><option value="">All locations</option>{% for location in listing_locations %}<option value="{{ location }}" {% if location_filter == location %}selected{% endif %}>{{ location }}</option>{% endfor %}</select></div>
+          <div><label for="browse-min-price">Minimum price (₹)</label><input id="browse-min-price" type="number" name="min_price" min="0" step="0.01" value="{{ min_price_text }}" placeholder="No minimum" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5d1;border-radius:8px"></div>
+          <div><label for="browse-max-price">Maximum price (₹)</label><input id="browse-max-price" type="number" name="max_price" min="0" step="0.01" value="{{ max_price_text }}" placeholder="No maximum" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5d1;border-radius:8px"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="submit" class="small-btn">Apply Filters</button><a href="{{ url_for('marketplace') }}#browse" class="secondary-btn">Clear</a></div>
+        </form>
         {% if listings %}
         <div class="listings">
           {% for listing in listings %}
@@ -102,7 +110,7 @@
           {% endfor %}
         </div>
         {% else %}
-          <div class="empty">No materials are available yet. Sellers can publish the first listing below.</div>
+          <div class="empty">{% if search_text or category_filter or location_filter or min_price_text or max_price_text %}No materials match your search or filters. Try changing them or select Clear.{% else %}No materials are available yet. Sellers can publish the first listing below.{% endif %}</div>
         {% endif %}
     </section>
 
